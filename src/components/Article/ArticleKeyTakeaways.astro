@@ -1,0 +1,34 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+
+const blok = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok} class="-mt-8 first:mt-0">
+  <div class="bg-lavender flex flex-col gap-y-6 rounded-lg p-6">
+    {
+      blok?.title && isKeyNotEmpty(blok.title, 'value') && (
+        <BaseHeading
+          size="basel"
+          tag="h3"
+          spacing="none"
+          title={blok.title.value}
+          data-kontent-element-codename="name"
+          class="text-center"
+        />
+      )
+    }
+    {
+      blok?.description && isValueNotEmpty(blok.description.value) && (
+        <CmsRichTextContentRenderer
+          content={blok.description.value}
+          class="text-base"
+          data-kontent-element-codename="description"
+        />
+      )
+    }
+  </div>
+</BaseSectionWrapper>

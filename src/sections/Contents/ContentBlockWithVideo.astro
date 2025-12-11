@@ -1,0 +1,53 @@
+---
+import BaseButton from '~/components/Base/BaseButton.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div
+    class="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-lg px-4 py-11 md:min-h-[744px]"
+  >
+    {
+      isKeyNotEmpty(blok, 'image') &&
+        isKeyNotEmpty(blok?.image, 'value') &&
+        isKeyNotEmpty(blok?.image?.value?.[0], 'url') &&
+        isValueNotEmpty(blok?.image?.value?.[0]?.url) && (
+          <>
+            <div class="absolute inset-0 z-10 bg-black/40" />
+            <BaseImageRenderer
+              {...{
+                src: blok?.image?.value?.[0]?.url,
+                alt: blok?.image?.value?.[0]?.name || '',
+                width: 1216,
+                widths: [1216],
+                aspectRatio: '3/2',
+                layout: 'cover',
+              }}
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+          </>
+        )
+    }
+
+    <div class="relative z-20 flex w-full flex-col items-center justify-center gap-y-4 md:max-w-[432px]">
+      {
+        isKeyNotEmpty(blok, 'title') && isKeyNotEmpty(blok?.title, 'value') && (
+          <BaseHeading size="xl" tag="h3" spacing="none" class="text-center text-white" title={blok?.title?.value} />
+        )
+      }
+
+      {
+        isKeyNotEmpty(blok, 'cta') && (
+          <div class="theme-purple max-w-fit">
+            <BaseButton cta={blok?.cta} isButton={true} isVideoButton={true} />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

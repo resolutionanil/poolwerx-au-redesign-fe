@@ -1,0 +1,57 @@
+---
+import type { Video } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import BaseButton from '../Base/BaseButton.astro';
+import BaseHeading from '../Base/BaseHeading.astro';
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import Media from '~/components/Media/Media.astro';
+
+type Props = Video['elements'] & Video['system'];
+
+const data: Props = Astro.props;
+
+const ctas = returnLinkedItems(data.media_cta);
+---
+
+<BaseSectionWrapper blok={data}>
+  <div class="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-lg md:min-h-[744px]">
+    <div class="absolute top-0 left-0 z-0 h-full w-full">
+      {data && <Media blok={data} customLayout={'cover'} isFullHeight customAspectRatio="1216/744" />}
+      <div class="absolute top-0 left-0 h-full w-full bg-black/40"></div>
+    </div>
+
+    <div class="relative z-10 mx-auto max-w-2xl px-4 md:px-0">
+      <div
+        class="mx-auto flex h-[188px] w-[174px] flex-col items-center justify-center gap-6 bg-[url('/assets/images/patterns/location-block-vector.svg')] bg-contain bg-center bg-no-repeat md:h-[419px] md:w-[388px]"
+      >
+        {
+          data?.title && isKeyNotEmpty(data.title, 'value') && (
+            <BaseHeading
+              size="lg"
+              tag="h2"
+              spacing="none"
+              title={data.title.value}
+              data-kontent-element-codename="title"
+              class="line-clamp-2 w-full text-center text-white md:w-[432px]"
+            />
+          )
+        }
+        {
+          ctas && (
+            <div data-kontent-element-codename="media_cta">
+              {ctas.slice(0, 1).map((cta: any) => (
+                <BaseButton
+                  cta={cta}
+                  class="flex w-full md:w-auto"
+                  data-kontent-item-id={cta.id}
+                  isVideoButton={true}
+                />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

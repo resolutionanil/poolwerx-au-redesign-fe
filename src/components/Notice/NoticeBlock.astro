@@ -1,0 +1,53 @@
+---
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import BaseButton from '../Base/BaseButton.astro';
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import type { Notice } from '~/models';
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = Notice['elements'] & Notice['system'];
+
+const blok = Astro.props;
+
+const ctas = returnLinkedItems(blok.cta_links);
+const title = blok.title;
+const description = blok.description;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="grid grid-cols-1 gap-y-8 md:grid-cols-12 md:gap-x-8">
+    <div class="flex flex-col gap-y-4 md:col-span-8">
+      {
+        title && isKeyNotEmpty(title, 'value') && (
+          <BaseHeading
+            size="lg"
+            tag="h3"
+            spacing="none"
+            title={title.value}
+            data-kontent-element-codename="notice_block__title"
+          />
+        )
+      }
+      {
+        description && isKeyNotEmpty(description, 'value') && (
+          <CmsRichTextContentRenderer
+            content={description.value}
+            class="text-base"
+            data-kontent-element-codename="notice_block__sub_title"
+          />
+        )
+      }
+    </div>
+    {
+      ctas && ctas?.length > 0 && (
+        <div class="flex flex-col items-center justify-end gap-x-4 gap-y-4 md:col-span-4 md:flex-row md:flex-wrap md:justify-end">
+          {ctas?.map((cta) => (
+            <BaseButton cta={cta} data-kontent-item-id={cta.id} class="w-full flex-shrink-0 md:w-auto" />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

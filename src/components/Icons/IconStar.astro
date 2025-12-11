@@ -1,0 +1,15 @@
+---
+type Props = {
+  isFilled?: boolean;
+  width?: number;
+  height?: number;
+};
+const { isFilled = false, width = 18, height = 18 } = Astro.props;
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox="0 0 18 18" fill="none">
+  <path
+    d="M10.5449 6.37305L10.6572 6.71875H16.0215L11.9756 9.6582L11.6816 9.87109L11.7939 10.2168L13.3389 14.9717L9.29395 12.0332L9 11.8193L8.70605 12.0332L4.66016 14.9717L6.20605 10.2168L6.31836 9.87109L6.02441 9.6582L1.97852 6.71875H7.34277L7.45508 6.37305L9 1.61719L10.5449 6.37305Z"
+    fill={`${isFilled ? 'currentColor' : 'white'}`}
+    stroke="currentColor"></path>
+</svg>

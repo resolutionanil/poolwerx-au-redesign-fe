@@ -1,0 +1,55 @@
+---
+import type { RecipeOverview } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = RecipeOverview['elements'] & RecipeOverview['system'];
+
+const blok = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex flex-col items-center justify-between gap-y-6 py-10 md:flex-row md:gap-6">
+    {
+      isValueNotEmpty(blok?.difficulty?.name) && isValueNotEmpty(blok?.difficulty?.value) && (
+        <div class="flex w-full items-center justify-between md:w-auto md:gap-2">
+          <span class="text-lg leading-[1.2] font-light whitespace-nowrap md:text-xl">{blok?.difficulty?.name}:</span>
+          <span class="text-typo-heading text text-right text-2xl leading-[1.1] font-normal md:text-left md:text-[32px]">
+            {blok?.difficulty?.value}
+          </span>
+        </div>
+      )
+    }
+    {
+      isValueNotEmpty(blok?.prep_time?.name) && isValueNotEmpty(blok?.prep_time?.value) && (
+        <div class="flex w-full items-center justify-between md:w-auto md:gap-2">
+          <span class="text-lg leading-[1.2] font-light whitespace-nowrap md:text-xl">{blok?.prep_time?.name}:</span>
+          <span class="text-typo-heading text-right text-2xl leading-[1.1] font-normal md:text-left md:text-[32px]">
+            {blok?.prep_time?.value}
+          </span>
+        </div>
+      )
+    }
+    {
+      isValueNotEmpty(blok?.cooking_time?.name) && isValueNotEmpty(blok?.cooking_time?.value) && (
+        <div class="flex w-full items-center justify-between md:w-auto md:gap-2">
+          <span class="text-lg leading-[1.2] font-light whitespace-nowrap md:text-xl">{blok?.cooking_time?.name}:</span>
+          <span class="text-typo-heading text-right text-2xl leading-[1.1] font-normal md:text-left md:text-[32px]">
+            {blok?.cooking_time?.value}
+          </span>
+        </div>
+      )
+    }
+
+    {
+      isValueNotEmpty(blok?.servings?.name) && isValueNotEmpty(blok?.servings?.value) && (
+        <div class="flex w-full items-center justify-between md:w-auto md:gap-2">
+          <span class="text-lg leading-[1.2] font-light whitespace-nowrap md:text-xl">{blok?.servings?.name}:</span>
+          <span class="text-typo-heading text-right text-2xl leading-[1.1] font-normal md:text-left md:text-[32px]">
+            {blok?.servings?.value}
+          </span>
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

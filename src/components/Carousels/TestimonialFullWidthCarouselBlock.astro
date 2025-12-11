@@ -1,0 +1,56 @@
+---
+import BaseCarouselWrapper from '~/components/Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '~/components//Base/BaseSectionWrapper.astro';
+import TestimonialCardFullWidth from '~/components/Cards/TestimonialCardFullWidth.astro';
+import type { TestimonialsFullWidth } from '~/models';
+import { isHeadingNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import HeadingTextBlock from '../Content/HeadingTextBlock.astro';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+type Props = TestimonialsFullWidth['elements'] & TestimonialsFullWidth['system'];
+
+const blok = Astro.props;
+
+const carouselConfig = {
+  itemsNo: blok?.cards?.linkedItems?.length || 0,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+
+const testimonialsCards = returnLinkedItems(blok?.cards);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex flex-col gap-0 md:gap-10">
+    {
+      blok && isHeadingNotEmpty(blok) && (
+        <HeadingTextBlock blok={blok} class:list="pb-14 md:pb-24 max-w-[696px] md:mx-auto" />
+      )
+    }
+
+    {
+      testimonialsCards && isValueNotEmpty(testimonialsCards) && (
+        <div class="w-full" data-kontent-element-codename="cards">
+          <BaseCarouselWrapper
+            showCarouselNumbers={blok?.show_carousel_numbers?.value?.[0]?.codename === 'yes'}
+            carouselConfig={carouselConfig}
+          >
+            {testimonialsCards.map((card) => (
+              <div class:list={[['embla__slide mr-8 flex-[0_0_100%] last:mr-0']]} data-kontent-item-id={card.id}>
+                <TestimonialCardFullWidth blok={card} />
+              </div>
+            ))}
+          </BaseCarouselWrapper>
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>
+
+<style></style>

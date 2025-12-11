@@ -1,0 +1,19 @@
+---
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseHeading from '../Base/BaseHeading.astro';
+const blok = Astro.props;
+---
+
+{
+  blok?.title && isKeyNotEmpty(blok?.title, 'value') && (
+    <div class="-mb-8 last:mb-0">
+      <BaseHeading
+        size="2xl"
+        tag="h2"
+        spacing="none"
+        title={blok?.title?.value}
+        data-kontent-element-codename="title"
+      />
+    </div>
+  )
+}

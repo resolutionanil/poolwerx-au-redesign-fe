@@ -1,0 +1,64 @@
+---
+import Breadcrumb from '~/components/Breadcrumb/Breadcrumb.astro';
+import Baselayout from '../layouts/BaseLayout.astro';
+import { fetchSpotLightRootPage, getSinglePageBySlug } from '../utils/kontent';
+import { formatPageComponents } from '../utils/kontent/components';
+import type { Page, Product, Article, Recipe, SiteRoot } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+const { slug } = Astro.params;
+
+// If the path starts with 'api', return 404 to let API routes handle it
+if (slug && slug.startsWith('api/')) {
+  return Astro.redirect('/404', 404);
+}
+
+const rootPage = 'A2 Milk Root';
+
+type PageType = Page | Product | Article | Recipe | null;
+
+const sitePromises: [Promise<SiteRoot>, Promise<PageType>] = [
+  // fetch site root and page from kontent.ai via slug
+  fetchSpotLightRootPage(rootPage),
+  getSinglePageBySlug(slug || ''),
+];
+
+// get page data and site config by slug url
+const [siteConfig, page]: [SiteRoot, PageType] = await Promise.all([...sitePromises]);
+
+const MetaData = {
+  title: page?.elements?.metadata__title?.value || '',
+  description: page?.elements?.metadata__description?.value || '',
+  keywords: page?.elements?.metadata__keywords?.value || '',
+  ogImage: page?.elements?.metadata__og_image?.value?.[0]?.url || '',
+
+  cannonicalTag: page?.elements?.metadata__canonical_tag,
+  hrefLangs: returnLinkedItems(page?.elements?.metadata__href_langs),
+
+  ogTitle: page?.elements?.metadata__title?.value || '',
+  ogDescription: page?.elements?.metadata__description?.value || '',
+  twitterTitle: page?.elements?.metadata__title?.value || '',
+  twitterDescription: page?.elements?.metadata__description?.value || '',
+  noIndex: page?.elements?.metadata__no_index,
+  hideFooterCard: page?.elements?.metadata__hide_footer_card,
+};
+
+// const navbarItems = siteConfig.elements.header_navigation.linkedItems || [];
+
+// navigate user to 404 page if page not found
+if (!page || !page.elements) {
+  return new Response(null, {
+    status: 404,
+  });
+}
+
+// formats and maps components from page data
+const componentsMapper = formatPageComponents(page);
+---
+
+<Baselayout siteConfig={siteConfig?.elements} MetaData={MetaData} page={page}>
+  <!-- <Navbar items={navbarItems} /> -->
+  <Breadcrumb />
+  <!-- todo fix the type for this component mapper -->
+  {componentsMapper.map(({ component: Component, props }) => <Component {...props} />)}
+</Baselayout>

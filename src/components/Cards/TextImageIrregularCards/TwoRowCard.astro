@@ -1,0 +1,54 @@
+---
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+const { card = {} } = Astro.props;
+
+const { category, title, content, has_image } = card;
+---
+
+<div class="flex h-full w-full flex-col overflow-hidden rounded-lg md:w-[488px]">
+  {
+    has_image?.value[0] && (
+      <div class="h-[300px] w-full md:h-[320px]">
+        <BaseImageRenderer
+          {...{
+            src: '/assets/images/illustrations/nature.svg',
+            alt: 'test',
+            height: 310,
+            width: 289,
+            widths: [289],
+            layout: 'cover',
+          }}
+          class="h-full w-full object-cover"
+        />
+      </div>
+    )
+  }
+
+  <div class="bg-grey-50 flex flex-grow flex-col items-start p-8">
+    {
+      category && isKeyNotEmpty(category, 'value') && (
+        <div class="w-fit rounded-sm bg-purple-50 px-2 py-1 text-[14px] text-purple-900">{category?.value}</div>
+      )
+    }
+    {
+      title && isKeyNotEmpty(title, 'value') && (
+        <BaseHeading
+          size="lg"
+          tag="h2"
+          spacing="none"
+          class="text-purple mt-5 mb-2 line-clamp-3 text-start last:mb-0"
+          title={title?.value}
+        />
+      )
+    }
+    {
+      content && isKeyNotEmpty(content, 'value') && (
+        <CmsRichTextContentRenderer content={content?.value} class="!text-grey line-clamp-3" />
+      )
+    }
+  </div>
+</div>

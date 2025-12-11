@@ -1,0 +1,311 @@
+---
+import sanitizeHtml from 'sanitize-html';
+import { deepCloneAndUpdateHrefs } from '~/utils/deepCloneAddTrailingSlash';
+
+type CustomIcon = {
+  filename: string;
+};
+
+type Props = {
+  content: string;
+  subTitle?: boolean;
+  wrapContent?: boolean;
+  customIcon?: null | CustomIcon;
+  class?: string;
+  useCheckForList?: boolean;
+  useCustomContent?: boolean;
+  fontWeight?: string;
+};
+
+const {
+  content,
+  wrapContent = true,
+  subTitle = false,
+  class: className = '',
+  fontWeight = 'font-light',
+  ...rest
+} = Astro.props;
+
+let contentFontSize = subTitle ? 'text-xl' : 'text-base';
+
+const getContent = (data: any) => {
+  const updatedHrefContentData = deepCloneAndUpdateHrefs(data);
+
+  const sanitizedContent = sanitizeHtml(updatedHrefContentData, {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'iframe']),
+    allowedAttributes: {
+      ...sanitizeHtml.defaults.allowedAttributes,
+      a: [...(sanitizeHtml.defaults.allowedAttributes.a || []), 'target', 'rel'],
+      iframe: ['src', 'width', 'height', 'frameborder', 'allow', 'allowfullscreen'],
+      img: ['src', 'alt', 'width', 'height'],
+    },
+    transformTags: {
+      a: (tagName, attribs) => {
+        if (attribs.href && attribs.href.split('?')[0].endsWith('.pdf')) {
+          attribs.target = '_blank';
+          attribs.rel = 'noopener noreferrer';
+        }
+        return {
+          tagName,
+          attribs,
+        };
+      },
+    },
+  });
+
+  return sanitizedContent;
+};
+
+const richTextContent = typeof content === 'string' ? getContent(content) : getContent(content);
+---
+
+{
+  wrapContent ? (
+    <div class:list={['text-typo-body c-cms-content leading-[1.2]', fontWeight, className, contentFontSize]} {...rest}>
+      <Fragment set:html={richTextContent} />
+    </div>
+  ) : (
+    <div class="c-cms-content" {...rest}>
+      <Fragment set:html={richTextContent} />
+    </div>
+  )
+}
+
+<style is:global>
+  @reference "~/assets/styles/main.css";
+  .c-cms-content {
+    /* & + .c-cms-content {
+      padding-top: 24px;
+    } */
+
+    p {
+      margin-bottom: 24px;
+    }
+
+    p strong {
+      font-weight: 700;
+    }
+
+    strong {
+      font-weight: 700;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    h3 {
+      margin-bottom: 20px;
+      font-weight: normal;
+    }
+
+    h4 {
+      @apply mb-4 text-xl font-light md:text-2xl;
+    }
+
+    a {
+      @apply text-typo-heading font-normal underline lg:hover:no-underline;
+    }
+
+    ul {
+      list-style-type: disc;
+      list-style-position: outside;
+      padding-left: 1.5rem;
+      margin-bottom: 24px;
+    }
+
+    ul:last-child,
+    ol:last-child {
+      margin-bottom: 0;
+    }
+
+    ol {
+      list-style-type: decimal;
+      list-style-position: outside;
+      padding-left: 1.5rem;
+      margin-bottom: 24px;
+    }
+
+    li {
+      line-height: 1.6;
+    }
+
+    ul ul {
+      list-style-type: circle;
+      margin: 0.5rem 0;
+    }
+
+    ol ol {
+      list-style-type: lower-alpha;
+      margin: 0.5rem 0;
+    }
+
+    .table-wrapper {
+      @apply mb-8 last:mb-0;
+    }
+
+    table,
+    .table-wrapper table {
+      font-size: 16px;
+      line-height: 24px;
+      width: 100%;
+      background-color: #f2f1e1;
+      border-radius: 8px;
+      font-weight: 300;
+      text-align: left;
+      vertical-align: top;
+      overflow: hidden;
+    }
+
+    table,
+    .table-wrapper table {
+      font-size: 16px;
+      line-height: 20px;
+      width: 100%;
+      background-color: #f2f1e1;
+      border-radius: 8px;
+      font-weight: 300;
+      text-align: left;
+    }
+
+    table th,
+    table td {
+      padding: 24px;
+      vertical-align: top;
+    }
+
+    table th:first-child,
+    table td:first-child {
+      font-weight: 400;
+    }
+
+    table tbody tr:first-child {
+      background: #712380;
+      color: white;
+      font-weight: normal;
+    }
+
+    table tbody tr:first-child td {
+      min-width: 100px;
+    }
+
+    &.product-table-content {
+      table {
+        background-color: transparent;
+        padding: 16px 0;
+      }
+
+      table th:first-child,
+      table td:first-child {
+        font-weight: 300;
+      }
+
+      table + table tr:first-child {
+        border-top: 1px solid #e1d4b3;
+      }
+
+      table td,
+      table th {
+        padding: 4px 16px;
+      }
+
+      table tr:first-child td,
+      table tr:first-child th {
+        padding-top: 16px;
+      }
+
+      table tr:last-child td,
+      table tr:last-child th {
+        padding-bottom: 16px;
+      }
+      .table-wrapper table tr:first-child td,
+      .table-wrapper table tr:first-child th {
+        padding-top: 0;
+      }
+
+      .table-wrapper table tr:last-child td,
+      .table-wrapper table tr:last-child th {
+        padding-bottom: 0;
+      }
+
+      table td:first-child,
+      table th:first-child {
+        padding-left: 0;
+      }
+
+      table td:last-child,
+      table th:last-child {
+        padding-right: 0;
+      }
+
+      table td {
+        width: 50%;
+      }
+
+      .table-wrapper table td {
+        width: auto;
+      }
+
+      table tbody tr:first-child {
+        background: transparent;
+        color: #272727;
+        font-weight: 300;
+      }
+    }
+
+    &.c-product-information-table table td:first-child + td:last-child {
+      font-weight: 700;
+    }
+
+    &:not(table + table) table ~ p {
+      padding-top: 24px;
+    }
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    /* margin-bottom: 24px; */
+  }
+
+  .table-wrapper table {
+    width: auto;
+    min-width: 100%;
+  }
+
+  .c-cms-article {
+    h2 {
+      @apply text-typo-heading mb-8 text-[32px] font-normal lg:text-[40px];
+    }
+
+    ol,
+    ul {
+      @apply mb-8 last:mb-0;
+    }
+    ol li,
+    ul li {
+      @apply marker:text-typo-heading font-light;
+    }
+
+    strong,
+    b {
+      @apply font-normal;
+    }
+  }
+
+  .c-cms-content.recipe-directions-steps ol {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: step-counter;
+  }
+
+  .c-cms-content.recipe-directions-steps ol li {
+    counter-increment: step-counter;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .c-cms-content.recipe-directions-steps ol li::before {
+    content: 'Step ' counter(step-counter) '.';
+    flex-shrink: 0;
+  }
+</style>

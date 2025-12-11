@@ -1,0 +1,21 @@
+---
+import type { PDFRenderer } from '~/models';
+
+type Props = PDFRenderer['elements'] & PDFRenderer['system'];
+
+const data: Props = Astro.props;
+
+const pdfUrl = data.pdf_file?.value[0]?.url;
+---
+
+{
+  pdfUrl && (
+    <div class="w-full p-4 py-[3vw] xl:px-10">
+      <iframe
+        src={pdfUrl}
+        class="h-[100vh] min-h-[600px] w-full"
+        title={data.pdf_file?.value[0]?.name || 'PDF Document'}
+      />
+    </div>
+  )
+}

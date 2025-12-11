@@ -1,0 +1,60 @@
+---
+import BaseCarouselWrapper from '~/components/Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import ArticleCard from '~/components/Cards/ArticleCard.astro';
+import TextBlockTwoColumn from '~/components/Content/TextBlockTwoColumn.astro';
+import type { Article, FeatureArticleBlock } from '~/models';
+import { getPages } from '~/utils/kontent';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = FeatureArticleBlock['elements'];
+
+const blok = Astro.props;
+
+const carouselConfig = {
+  itemsNo: blok?.cards?.linkedItems?.length || 0,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+
+let articles: any = [];
+let articleLinkedItems: any = [];
+if (isKeyNotEmpty(blok, 'cards') && isKeyNotEmpty(blok?.cards, 'linkedItems')) {
+  articles = returnLinkedItems(blok?.cards);
+  articleLinkedItems = blok?.cards?.linkedItems;
+} else {
+  articles = (await getPages('article', 5)) as Article[];
+}
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="space-y-8 md:space-y-20">
+    <div>
+      <TextBlockTwoColumn blok={blok?.two_column_text_block?.linkedItems?.[0]?.elements} />
+    </div>
+
+    {
+      articles?.length > 0 && (
+        <div class="w-full">
+          <BaseCarouselWrapper showCarouselNumbers={true} carouselConfig={carouselConfig} isOverflow>
+            {articles?.map((card: any, index: any) => (
+              <div
+                class:list={[['embla__slide xs:flex-[0_0_315px] mr-8 flex-[0_0_91.84%] last:mr-0 lg:flex-[0_0_384px]']]}
+                data-kontent-item-id={card.id}
+              >
+                <ArticleCard blok={{ ...articleLinkedItems[index]?.elements, ...articleLinkedItems[index]?.system }} />
+              </div>
+            ))}
+          </BaseCarouselWrapper>
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

@@ -1,0 +1,23 @@
+@font-face {
+  font-family: 'National2';
+  src: url('/fonts/national-2-light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'National2';
+  src: url('/fonts/national-2-regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'National2';
+  src: url('/fonts/national-2-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

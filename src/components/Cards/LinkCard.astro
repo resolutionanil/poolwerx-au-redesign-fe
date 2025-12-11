@@ -1,0 +1,118 @@
+---
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import BaseButton from '~/components/Base/BaseButton.astro';
+import { ensureTrailingSlash } from '~/utils/string/ensureTrailingSlash';
+import type { Article, Page, Product } from '~/models';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type PageTypes = Page | Article | Product;
+
+type Props = {
+  blok: PageTypes['elements'] & PageTypes['system'];
+  imageAspect?: string;
+};
+
+const { blok, imageAspect } = Astro.props;
+
+const ctas = returnLinkedItems(blok?.metadata__overview_card_cta);
+
+const slug = blok?.slug && blok?.slug?.value;
+---
+
+<div
+  class={`group card-theme bg-card-background w-full h-full rounded-lg transition-shadow duration-300 flex flex-col overflow-hidden`}
+>
+  {
+    isValueNotEmpty(blok?.metadata__og_image?.value?.[0]?.url) && slug ? (
+      <a
+        href={ensureTrailingSlash(blok?.slug?.value)}
+        class:list={['inline-block w-full overflow-hidden', imageAspect]}
+      >
+        <span class="sr-only">{blok?.metadata__title?.value}</span>
+        <BaseImageRenderer
+          {...{
+            src: blok?.metadata__og_image?.value?.[0]?.url || '/assets/images/illustrations/card-default.png',
+            alt: blok?.metadata__og_image?.value?.[0]?.description || 'article card image',
+            width: 384,
+            widths: [384],
+            aspectRatio: '',
+            layout: 'cover',
+          }}
+          data-kontent-element-codename="metadata__og_image"
+          class="h-full w-full object-cover"
+        />
+      </a>
+    ) : (
+      <div class:list={['inline-block w-full overflow-hidden', imageAspect]}>
+        <span class="sr-only">{blok?.metadata__title?.value}</span>
+        <BaseImageRenderer
+          {...{
+            src: blok?.metadata__og_image?.value?.[0]?.url || '/assets/images/illustrations/card-default.png',
+            alt: blok?.metadata__og_image?.value?.[0]?.description || 'article card image',
+            width: 384,
+            widths: [384],
+            aspectRatio: '',
+            layout: 'cover',
+          }}
+          data-kontent-element-codename="metadata__og_image"
+          class="h-full w-full object-cover"
+        />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col gap-y-6 px-4 py-8 md:px-8 md:py-8">
+    <div class="space-y-2">
+      {
+        (isValueNotEmpty(blok?.metadata__overview_title?.value) || isValueNotEmpty(blok?.metadata__title?.value)) &&
+        slug ? (
+          <a href={ensureTrailingSlash(blok?.slug?.value || '')} class="inline-block">
+            <BaseHeading
+              size="lg"
+              tag="h3"
+              spacing="none"
+              class="font-sans leading-[1.1] font-normal"
+              title={blok?.metadata__overview_title?.value || blok?.metadata__title?.value}
+              data-kontent-element-codename="metadata__overview_title"
+            />
+          </a>
+        ) : (
+          <div class="inline-block">
+            <BaseHeading
+              size="lg"
+              tag="h3"
+              spacing="none"
+              class="font-sans leading-[1.1] font-normal"
+              title={blok?.metadata__overview_title?.value || blok?.metadata__title?.value}
+              data-kontent-element-codename="metadata__overview_title"
+            />
+          </div>
+        )
+      }
+
+      {
+        (isValueNotEmpty(blok?.metadata__overview_description?.value) ||
+          isValueNotEmpty(blok?.metadata__description?.value)) && (
+          <CmsRichTextContentRenderer
+            content={blok?.metadata__overview_description?.value || blok?.metadata__description?.value}
+            data-kontent-element-codename="metadata__overview_description"
+            class={`${slug ? 'line-clamp-4 md:line-clamp-3' : ''} text-base leading-[1.2]`}
+          />
+        )
+      }
+    </div>
+
+    {
+      ctas && (
+        <div class="mt-auto flex flex-col gap-4">
+          {ctas?.map((cta) => (
+            <BaseButton cta={cta} class="w-full" />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</div>

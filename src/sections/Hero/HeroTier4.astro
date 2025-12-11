@@ -1,0 +1,67 @@
+---
+import MoreInformationAccordion from '~/components/Accordion/MoreInformationAccordion.astro';
+import BaseButton from '~/components/Base/BaseButton.astro';
+import BaseCaption from '~/components/Base/BaseCaption.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import PatternBackgroundHero4 from '~/components/Patterns/PatternBackgroundHero4.astro';
+import PatternBackgroundHero4Light from '~/components/Patterns/PatternBackgroundHero4Light.astro';
+import type { HeroTier4 } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = { blok: HeroTier4['elements'] & HeroTier4['system'] };
+
+const { blok, ...rest } = Astro.props;
+const data = blok ?? rest;
+
+const ctas = returnLinkedItems(data.cta_links);
+
+const showStickyImage = data?.show_sticky_image?.value?.[0]?.codename === 'yes' ? true : false;
+
+const more_info = returnLinkedItems(data?.info_box);
+---
+
+<BaseSectionWrapper blok={data} class="relative flex min-h-[300px] items-center md:min-h-[400px]">
+  {
+    showStickyImage && (
+      <div class="absolute -right-22 bottom-0 rotate-15 md:-right-36 md:bottom-1">
+        {data?.section_options__background_color?.value?.[0]?.codename !== 'dark_purple' ? (
+          <PatternBackgroundHero4Light class="max-h-[277px] max-w-[256px] md:max-h-[482px] md:max-w-[446px]" />
+        ) : (
+          <PatternBackgroundHero4 class="max-h-[277px] max-w-[256px] md:max-h-[482px] md:max-w-[446px]" />
+        )}
+      </div>
+    )
+  }
+
+  <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12">
+    <div class="flex flex-col space-y-10 lg:col-span-8 lg:col-start-1">
+      <div class="space-y-6">
+        <div class="space-y-2">
+          {data?.label?.value && <BaseCaption caption={data.label.value} />}
+          {data?.title?.value && <BaseHeading title={data.title.value} tag="h1" size="3xl" spacing="none" />}
+        </div>
+
+        {
+          data?.description?.value && isValueNotEmpty(data?.description?.value) && (
+            <CmsRichTextContentRenderer content={data.description.value} class="text-xl lg:text-2xl" />
+          )
+        }
+
+        {
+          ctas && (
+            <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+              {ctas?.map((cta) => (
+                <BaseButton cta={cta} class="w-full sm:w-auto" />
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      {more_info && more_info.map((item) => <MoreInformationAccordion blok={item} data-kontent-item-id={item.id} />)}
+    </div>
+  </div>
+</BaseSectionWrapper>

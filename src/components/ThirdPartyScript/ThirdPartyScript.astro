@@ -1,0 +1,39 @@
+---
+interface ScriptConfig {
+  name: string;
+  script_content: string;
+  script_delay: number;
+  tag: string;
+}
+
+interface Props {
+  scripts?: ScriptConfig[];
+  location?: 'head' | 'body';
+  pageSpecific?: boolean;
+}
+
+const { scripts = [], location = 'body', pageSpecific = false } = Astro.props;
+
+// Ensure scripts is always an array
+const scriptArray = Array.isArray(scripts) ? scripts : [];
+
+const immediateScripts = scriptArray.filter(
+  (script) => script.tag === location && parseInt(script.script_delay.toString()) === 0
+);
+
+const delayedScripts = scriptArray.filter(
+  (script) => script.tag === location && parseInt(script.script_delay.toString()) > 0
+);
+---
+
+{immediateScripts.map((script) => script.script_content && <Fragment set:html={script.script_content} />)}
+
+{
+  delayedScripts.length > 0 && (
+    <div
+      data-name={`3rdPartyScript${location.charAt(0).toUpperCase() + location.slice(1)}${pageSpecific ? 'Page' : ''}`}
+      data-value={JSON.stringify(delayedScripts)}
+      style="display: none;"
+    />
+  )
+}

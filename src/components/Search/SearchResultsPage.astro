@@ -1,0 +1,169 @@
+---
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import IconClose from '../Icons/IconClose.astro';
+import IconDropDown from '../Icons/IconDropDown.astro';
+import IconLine from '../Icons/IconLine.astro';
+import IconRightArrow from '../Icons/IconRightArrow.astro';
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+const { blok, ...rest } = Astro.props;
+const data = blok ?? rest;
+
+const searchFilters = data?.search_categories?.linkedItems || [];
+
+const urlSearchParams = new URL(Astro.request.url).searchParams;
+const searchQuery = urlSearchParams.get('q') || '';
+---
+
+<BaseSectionWrapper blok="">
+  <div
+    x-data="search()"
+    data-first-filter-value={searchFilters && searchFilters.length > 0 ? searchFilters[0].elements.value.value : ''}
+    data-search-query={searchQuery}
+  >
+    <div class="flex flex-col gap-y-6 py-10 md:py-16">
+      {
+        data?.title && isKeyNotEmpty(data.title, 'value') && (
+          <BaseHeading
+            size="3xl"
+            tag="h2"
+            spacing="none"
+            title={data.title.value}
+            data-kontent-element-codename="title"
+          />
+        )
+      }
+      <div class="text-typo-heading text-lg leading-[1.2] font-light md:text-xl">Showing results for</div>
+      <div class="border-purple flex w-full items-center gap-x-2 border-b pb-2 md:max-w-[589px]">
+        <input
+          type="text"
+          placeholder="<search term>"
+          class="placeholder:text-grey w-full text-xl outline-none placeholder:text-xl placeholder:font-normal md:text-2xl md:placeholder:text-2xl"
+          x-model="searchTerm"
+          x-ref="searchInput"
+          @input="handleSearchInput()"
+          @keydown="handleKeydown($event)"
+          value={searchQuery}
+          autofocus
+        />
+        <div class="text-purple flex items-center gap-x-4">
+          <button class="cursor-pointer" @click="clearSearch()">
+            <span class="sr-only">icon close</span>
+            <span>
+              <IconClose width={10} height={10} />
+            </span>
+          </button>
+          <span><IconLine width={1} height={17} /></span>
+          <button class="cursor-pointer" @click="performSearch()">
+            <span class="sr-only">icon right arrow</span>
+            <span>
+              <IconRightArrow width={16} height={16} />
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col gap-y-10 py-20">
+      <div class="flex flex-col items-center justify-between gap-y-10 md:flex-row">
+        {
+          searchFilters && searchFilters.length > 0 && (
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-2">
+              {searchFilters?.slice(0, 6).map((filter: any) => (
+                <button
+                  x-on:click={`applyFilter('${filter.elements.value.value}')`}
+                  x-bind:class={`isFilterActive('${filter.elements.value.value}') ? 'bg-purple text-white border-purple' : 'border-purple text-purple'`}
+                  class="cursor-pointer rounded-full border px-4 py-2 text-sm transition-all duration-300"
+                  data-kontent-element-codename={filter.elements.label.value}
+                >
+                  {filter.elements.label.value}
+                </button>
+              ))}
+            </div>
+          )
+        }
+
+        <div class="flex items-center gap-x-6">
+          <div class="text-purple text-sm"><span x-text="searchResults.totalResults"></span> Results</div>
+          <span><IconLine width={1} height={31} /></span>
+          <!-- sort by  -->
+          <div class="relative">
+            <button @click="toggleSortBy" class="text-purple flex cursor-pointer items-center gap-x-2 text-sm">
+              <span x-text="'Sort by ' + getCurrentSortLabel()">Sort by Date</span>
+              <IconDropDown :class="{ 'rotate-180': sortByOpen }" />
+            </button>
+
+            <div
+              x-show="sortByOpen"
+              x-cloak
+              x-transition:enter="transition ease-out duration-100"
+              x-transition:enter-start="transform opacity-0 scale-95"
+              x-transition:enter-end="transform opacity-100 scale-100"
+              x-transition:leave="transition ease-in duration-75"
+              x-transition:leave-start="transform opacity-100 scale-100"
+              x-transition:leave-end="transform opacity-0 scale-95"
+              @click.away="sortByOpen = false"
+              class="absolute top-full left-0 z-10 mt-2 w-48 rounded-md border border-gray-200 bg-white shadow-lg"
+              style="display: none"
+            >
+              <div class="py-1">
+                <template x-for="[key, label] in Object.entries(sortOptions)" :key="key">
+                  <button
+                    @click="selectSort(key)"
+                    :class="currentSort === key ? 'bg-purple-100 text-purple-800' : ' hover:bg-purple-50'"
+                    class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150"
+                    x-text="label"
+                  >
+                  </button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div x-show="isLoading" class="flex flex-col items-center justify-center pt-10">
+        <div class="border-purple mb-4 h-8 w-8 animate-spin rounded-full border-b-4"></div>
+        <div class="text-typo-heading text-lg">Loading...</div>
+      </div>
+
+      <!-- Search Results -->
+      <div class="flex flex-col" x-show="!isLoading && searchResults.items.length > 0" style="display: none">
+        <template x-for="item in searchResults.items" :key="item.id">
+          <div class="py-4 md:py-6">
+            <span
+              x-show="item.type"
+              x-text="item.type"
+              class="text-typo-heading mb-4 block w-fit rounded-sm bg-purple-50 px-2 py-1 text-sm font-light"></span>
+            <a
+              x-bind:href="`${item.slug}`"
+              x-text="item.title"
+              class="text-typo-heading mb-3 text-2xl leading-[1.1] md:text-[32px]"></a>
+            <p x-text="item.content" class="mt-2 text-base leading-[1.2] font-light"></p>
+          </div>
+        </template>
+        <div x-show="hasMoreResults()" class="mt-10 flex justify-center">
+          <button
+            x-show="!isLoadingMore"
+            @click="loadMore()"
+            :disabled="isLoadingMore"
+            :class="isLoadingMore ? 'opacity-50 cursor-not-allowed' : 'hover:bg-purple hover:text-white'"
+            class="border-purple text-purple w-fit cursor-pointer self-center rounded-full border px-4 py-2 text-sm transition-all duration-300"
+          >
+            Load more
+          </button>
+          <div x-show="isLoadingMore" class="flex flex-col items-center justify-center pt-10">
+            <div class="border-purple mb-4 h-8 w-8 animate-spin rounded-full border-b-4"></div>
+            <div class="text-typo-heading text-lg">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Results -->
+      <div x-show="!isLoading && searchResults.items.length === 0" class="pt-10 text-center" style="display: none;">
+        <div class="text-lg text-gray-500">No results found...</div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

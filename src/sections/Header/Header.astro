@@ -1,0 +1,379 @@
+---
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { ensureTrailingSlash } from '~/utils/string/ensureTrailingSlash';
+
+import IconDropDown from '~/components/Icons/IconDropDown.astro';
+import IconHamburger from '~/components/Icons/IconHamburger.astro';
+import IconClose from '~/components/Icons/IconClose.astro';
+
+import HeaderPanelExploreLinks from '~/components/Header/HeaderPanelExploreLinks.astro';
+import HeaderPanelExploreProducts from '~/components/Header/HeaderPanelExploreProducts.astro';
+import HeaderBottomText from '~/components/Header/HeaderBottomText.astro';
+import HeaderSearch from '~/components/Header/HeaderSearch.astro';
+import HeaderCountrySelector from '~/components/Header/HeaderCountrySelector.astro';
+
+import type { SiteRoot } from '~/models';
+import type { NavbarExploreProductsHeader, NavbarExploreLinksHeader } from '~/models';
+import BaseButton from '~/components/Base/BaseButton.astro';
+
+type Props = {
+  blok: SiteRoot['elements'];
+};
+
+const { blok } = Astro.props;
+
+const menu = returnLinkedItems(blok?.header_navigation);
+
+const ctas = returnLinkedItems(blok?.header_where_to_buy_links);
+
+const headerCountryList = returnLinkedItems(blok?.header_country_list);
+---
+
+<header
+  x-data="header()"
+  class="text-purple header theme-white bg-background header-container sticky top-0 z-40 flex flex-col gap-2 border-b border-b-purple-200 p-4"
+>
+  <div class="flex w-full items-center justify-between gap-8">
+    <!-- logo and navigation  -->
+    <div class="flex items-center gap-8">
+      <!-- logo -->
+      <a href="/" target="_self" class="logo-link block w-[62px]" aria-label="The a2 Milk compant Feel the difference">
+        <img
+          src="/assets/images/Logo.svg"
+          class="h-auto w-full"
+          width="69"
+          height="62"
+          alt="The a2 Milk compant Feel the difference"
+        />
+      </a>
+
+      <!-- navigation -->
+      <div
+        class:list={['scrollbar-none nav-wrapper fixed inset-x-0 top-[141px] transition duration-200 ease-in-out']}
+        x-bind:class={`{
+            'opacity-100 bg-white overflow-y-auto pointer-events-auto ${
+              isValueNotEmpty(blok?.header_bottom_strip_text?.value)
+                ? 'h-[calc(100%_-_141px_-_57px)]' // if bottomText exists, subtract both mobile header height and bottomText height form vh
+                : 'h-[calc(100%_-_141px)]' // only subtract mobile header height from vh,
+            }' :isMobileMenuOpen,
+            'h-0 nav-wrapper-desktop-h opacity-0 nav-wrapper-desktop-opacity pointer-events-none nav-wrapper-desktop-pointer':!isMobileMenuOpen,
+            }`}
+        x-cloak="mobile"
+      >
+        <nav>
+          <ul class="nav-list flex flex-col gap-6 py-6">
+            {
+              menu?.map((menuItem) => {
+                const menuLinkLinkItems = returnLinkedItems(menuItem?.link);
+
+                const menuLink =
+                  menuLinkLinkItems && menuLinkLinkItems?.length > 0 && menuLinkLinkItems?.[0]?.url?.value
+                    ? menuLinkLinkItems?.[0]?.url?.value
+                    : undefined;
+
+                const headerPanelLinkedItems = returnLinkedItems(menuItem?.dropdown_content);
+
+                const headerPanel =
+                  headerPanelLinkedItems && headerPanelLinkedItems?.length > 0 ? headerPanelLinkedItems?.[0] : null;
+
+                return (
+                  <li x-data="{open : false}" class="group/menuItem menu-item text-2xl font-normal">
+                    {headerPanel
+                      ? menuItem?.title?.value &&
+                        isValueNotEmpty(menuItem?.title?.value) && (
+                          <button
+                            x-on:click="open = !open"
+                            class="menu-button flex w-full cursor-pointer items-center justify-between gap-2 px-4"
+                          >
+                            <span class="text-start">{menuItem?.title?.value}</span>
+                            <span
+                              class="menu-icon transition-all duration-200"
+                              x-bind:class="open ? 'rotate-180' :'rotate-0'"
+                            >
+                              <IconDropDown />
+                            </span>
+                          </button>
+                        )
+                      : isValueNotEmpty(menuItem?.link?.linkedItems?.[0]?.elements?.url?.value) &&
+                        isValueNotEmpty(menuItem?.title?.value) && (
+                          <a
+                            href={ensureTrailingSlash(menuItem?.link?.linkedItems?.[0]?.elements?.url?.value || '')}
+                            target="_self"
+                            class="menu-link flex w-full px-4 transition duration-200 group-hover/menuItem:text-purple-500"
+                          >
+                            {menuItem?.title?.value}
+                          </a>
+                        )}
+
+                    {/* header menu panel : mega menu  */}
+                    {headerPanel && (
+                      <div
+                        x-ref="headerPanelWrapper"
+                        class="panel-wrapper hidden transition-all duration-300 ease-in-out"
+                        x-bind:class="{
+                            'hidden':!isMobileMenuOpen,
+                            'overflow-hidden block panel-wrapper-mobile':isMobileMenuOpen,
+                            }"
+                        x-bind:style="{
+                            maxHeight: isMobileMenuOpen &&  open ? $refs.headerPanelWrapper.scrollHeight + 'px' : '0px'
+                            }"
+                      >
+                        <div class="border-b-purple panel-border border-b-0">
+                          {headerPanel?.type === 'navbar___explore_links_header' ? (
+                            //   mega menu : navbar___explore_links_header
+                            <div class="panel-content pt-2">
+                              <HeaderPanelExploreLinks
+                                blok={
+                                  headerPanel as NavbarExploreLinksHeader['elements'] &
+                                    NavbarExploreLinksHeader['system']
+                                }
+                                menuLink={menuLink}
+                              />
+                            </div>
+                          ) : (
+                            //   mega menu : navbar___explore_products_header
+                            <div class="panel-content pt-4">
+                              <HeaderPanelExploreProducts
+                                blok={
+                                  headerPanel as NavbarExploreProductsHeader['elements'] &
+                                    NavbarExploreProductsHeader['system']
+                                }
+                              />
+                            </div>
+                          )}
+
+                          {/* bottom text for desktop */}
+                          {isValueNotEmpty(blok?.header_bottom_strip_text?.value) && (
+                            <div class="bottom-text-desktop hidden" aria-hidden="true">
+                              <HeaderBottomText content={blok?.header_bottom_strip_text?.value} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <!-- bottom text for mobile  -->
+      {
+        isValueNotEmpty(blok?.header_bottom_strip_text?.value) && (
+          <div
+            x-show="isMobileMenuOpen"
+            x-cloak
+            class="border-b-purple bottom-text-mobile fixed inset-x-0 bottom-0 border-b"
+          >
+            <HeaderBottomText content={blok?.header_bottom_strip_text?.value} />
+          </div>
+        )
+      }
+    </div>
+
+    <div class="flex items-center gap-x-6">
+      <!-- desktop search  -->
+      <div class="search-desktop hidden w-44 2xl:w-78" aria-hidden="true">
+        <HeaderSearch placeholder={blok?.header_search_placeholder?.value || 'Search'} />
+      </div>
+
+      <div class="actions-wrapper flex items-center gap-4">
+        <!-- country selector  -->
+        <HeaderCountrySelector countryList={headerCountryList} />
+
+        <!-- cta -->
+        {
+          ctas && (
+            <div data-kontent-element-codename="where_to_buy_links_cta_list" class="cta-desktop hidden gap-x-2">
+              {ctas.slice(0, 2).map((cta: any) => (
+                <BaseButton cta={cta} data-kontent-item-id={cta.id} class="w-full md:w-auto" />
+              ))}
+            </div>
+          )
+        }
+        {
+          ctas && (
+            <div data-kontent-element-codename="where_to_buy_links_cta_list" class="cta-mobile block">
+              {ctas.slice(0, 1).map((cta: any) => (
+                <BaseButton cta={cta} data-kontent-item-id={cta.id} class="w-full md:w-auto" />
+              ))}
+            </div>
+          )
+        }
+
+        <!-- menu toggle button -->
+        <button
+          type="button"
+          class="text-purple menu-toggle cursor-pointer outline-none"
+          x-on:click="toggleMobileMenuDisplay()"
+        >
+          <span class="sr-only">Open and close Menu</span>
+          <span class="w-5.5" x-bind:class="isMobileMenuOpen  ? 'hidden' : 'block'">
+            <IconHamburger lass="w-5.5" /></span
+          >
+          <span x-cloak class="w-5.5" x-bind:class="isMobileMenuOpen  ? 'block' : 'hidden'"><IconClose /></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- mobile search  -->
+  <div class="search-mobile block w-full">
+    <HeaderSearch placeholder={blok?.header_search_placeholder?.value || 'Search'} />
+  </div>
+</header>
+
+<style>
+  @media screen and (min-width: 1170px) {
+    .header-container {
+      flex-direction: row;
+      align-items: center;
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+
+    .logo-link {
+      width: 69px;
+    }
+
+    .nav-wrapper {
+      position: static;
+      display: block;
+      height: auto;
+      opacity: 1;
+    }
+
+    .nav-wrapper-desktop-h {
+      height: auto;
+    }
+
+    .nav-wrapper-desktop-opacity {
+      opacity: 1;
+    }
+
+    .nav-wrapper-desktop-pointer {
+      pointer-events: auto;
+    }
+
+    .nav-list {
+      flex-direction: row;
+      align-items: center;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .menu-item {
+      font-size: 1rem;
+      line-height: 1.5rem;
+    }
+
+    @media screen and (min-width: 1170px) and (max-width: 1439px) {
+      .menu-item {
+        font-size: 14px;
+      }
+
+      .search-desktop {
+        width: auto;
+      }
+    }
+
+    .menu-button {
+      width: auto;
+      justify-content: flex-start;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .menu-icon {
+      rotate: 0deg;
+    }
+
+    .group\/menuItem:hover .menu-icon {
+      rotate: 180deg;
+    }
+
+    .menu-link {
+      width: auto;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .panel-wrapper {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: auto;
+      padding-top: 2.24rem;
+    }
+
+    .group\/menuItem:hover .panel-wrapper {
+      display: block;
+    }
+
+    .panel-wrapper-mobile {
+      display: none;
+    }
+
+    .panel-border {
+      border-bottom-width: 1px;
+    }
+
+    .panel-content {
+      padding-top: 0;
+    }
+
+    .bottom-text-desktop {
+      display: block;
+    }
+
+    .bottom-text-mobile {
+      display: none;
+    }
+
+    .search-desktop {
+      display: block;
+    }
+
+    .search-mobile {
+      display: none;
+    }
+
+    .actions-wrapper {
+      gap: 1.5rem;
+    }
+
+    .cta-desktop {
+      display: flex;
+      width: auto;
+    }
+
+    .cta-mobile {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  @media screen and (min-width: 1170px) and (max-width: 1192px) {
+    .panel-wrapper {
+      padding-top: 1.45rem;
+    }
+  }
+
+  @media screen and (max-width: 1169px) {
+    [x-cloak='mobile'] {
+      display: none;
+    }
+  }
+
+  :global(body.overflow-hidden) {
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+  }
+</style>

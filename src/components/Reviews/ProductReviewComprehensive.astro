@@ -1,0 +1,33 @@
+---
+import type { ProductReviewComprehensive } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+
+type Props = ProductReviewComprehensive['elements'] & ProductReviewComprehensive['system'];
+const blok: Props = Astro.props;
+const reviewID = blok?.review_id.value || '';
+
+const scriptContent = `
+  if ("${reviewID}") {
+    window.__productReviewCallbackQueue = window.__productReviewCallbackQueue || [];
+    window.__productReviewCallbackQueue.push(function (ProductReview) {
+      ProductReview.use('comprehensive-widget', {
+        container: '#pr-reviews-comprehensive-widget',
+        identificationDetails: {
+          type: 'single',
+          strategy: 'from-internal-entry-id',
+          identifier: "${reviewID}",
+        },
+      });
+    });
+  }
+`;
+---
+
+{
+  reviewID && (
+    <BaseSectionWrapper blok={blok}>
+      <div id="pr-reviews-comprehensive-widget">&nbsp;</div>
+      <script is:inline set:html={scriptContent} />
+    </BaseSectionWrapper>
+  )
+}

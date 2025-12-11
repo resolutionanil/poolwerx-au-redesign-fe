@@ -1,0 +1,72 @@
+---
+import MoreInformationAccordion from '~/components/Accordion/MoreInformationAccordion.astro';
+import BaseButton from '~/components/Base/BaseButton.astro';
+import BaseCaption from '~/components/Base/BaseCaption.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import Media from '~/components/Media/Media.astro';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import type { HeroTier3 } from '~/models';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = HeroTier3['elements'] & HeroTier3['system'];
+
+const blok: Props = Astro.props;
+const ctas = returnLinkedItems(blok.cta_links);
+
+const infoBox = returnLinkedItems(blok?.info_box);
+---
+
+<BaseSectionWrapper blok={blok} class="min-h-[600px]">
+  <div class="grid grid-cols-1 gap-10 md:gap-8 lg:grid-cols-12">
+    <div class="order-first lg:col-span-6 lg:col-start-1">
+      <Media
+        blok={blok}
+        imageClasses="rounded-lg"
+        isFullHeight={false}
+        customWidth="592"
+        customLayout={'cover'}
+        customAspectRatio="342/302"
+      />
+    </div>
+
+    <div class="flex h-full items-center md:pl-8 lg:col-span-6 lg:col-start-7">
+      <div class="flex flex-col space-y-8">
+        <div class="space-y-6">
+          <div data-kontent-element-codename="title">
+            {blok?.label?.value && <BaseCaption caption={blok.label.value} />}
+            {blok?.title?.value && <BaseHeading title={blok.title.value} tag="h1" size="3xl" spacing="none" />}
+          </div>
+
+          {
+            isValueNotEmpty(blok?.description?.value) && (
+              <CmsRichTextContentRenderer content={blok.description.value} class="text-xl lg:text-2xl" />
+            )
+          }
+
+          {
+            ctas && (
+              <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+                {ctas?.map((cta) => (
+                  <BaseButton cta={cta} class="w-full sm:w-auto" />
+                ))}
+              </div>
+            )
+          }
+        </div>
+
+        {
+          infoBox &&
+            infoBox?.map((item) => {
+              return (
+                <div class="pt-2">
+                  <MoreInformationAccordion blok={item} data-kontent-item-id={item.id} />
+                </div>
+              );
+            })
+        }
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

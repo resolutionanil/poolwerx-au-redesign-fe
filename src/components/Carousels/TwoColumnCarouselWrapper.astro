@@ -1,0 +1,229 @@
+---
+import TextBlockStatic from '../Content/TextBlockStatic.astro';
+
+const { hasPeek = true, topAlignText = false } = Astro.props;
+
+const contentBlockWithStaggeredTextContent = {
+  system: {
+    id: '67890def-1234-5678-abcdef-1234567890ab',
+    name: 'content_block_with_staggered_text_content',
+    codename: 'content_block_with_staggered_text_content',
+    language: 'en-au',
+    type: 'content_block',
+    collection: 'content_site',
+    sitemap_locations: [],
+    last_modified: '2025-05-07T10:00:00Z',
+    workflow: 'default',
+    workflow_step: 'published',
+  },
+  elements: {
+    block_options: {
+      section_id: {
+        type: 'text',
+        name: 'sectionIDHere',
+        value: '#section1',
+      },
+      show_container: {
+        type: 'boolean',
+        name: 'Show Container',
+        value: true,
+      },
+      background_color: {
+        type: 'multiple_choice',
+        name: 'Bgcolor',
+        value: 'white',
+      },
+      top_spacing: {
+        type: 'multiple_choice',
+        name: 'Bgcolor',
+        value: 'default',
+      },
+      bottom_spacing: {
+        type: 'multiple_choice',
+        name: 'Bgcolor',
+        value: 'default',
+      },
+      show_pattern: {
+        type: 'boolean',
+        name: 'show pattern',
+        value: false,
+      },
+    },
+    title: {
+      type: 'text',
+      value: 'The a2 Milk® difference',
+    },
+    image: {
+      type: 'asset',
+      name: 'Image',
+      value: [
+        {
+          name: 'a2milk-diff-cows.svg',
+          description: 'The a2milk difference cows',
+          type: 'image/svg',
+          size: 1680096,
+          url: '/assets/images/illustrations/a2milk-diff-cows.svg',
+          width: 600,
+          height: 236,
+        },
+      ],
+    },
+    text_blocks: {
+      type: 'modular_content',
+      value: [
+        {
+          system: {
+            id: '12345abc-6789-def0-12345-56789abcdef0',
+            name: 'textblock_component',
+            codename: 'textblock_component',
+            language: 'en-au',
+            type: 'one_column_text_block', // one_column_text_block or two_column_text_block
+            collection: 'content_site',
+            sitemap_locations: [],
+            last_modified: '2025-05-06T10:00:00Z',
+            workflow: 'default',
+            workflow_step: 'published',
+          },
+          elements: {
+            text_alignment: {
+              type: 'text',
+              value: 'start', // left, center, right
+            },
+            caption: {
+              type: 'text',
+              value: 'caption is here.',
+            },
+            title: {
+              type: 'text',
+              value: 'title is here.',
+            },
+            content: {
+              type: 'rich_text',
+              value:
+                '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+            },
+            sub_content: {
+              type: 'rich_text',
+              value:
+                '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+            },
+            ctas: {
+              type: 'modular_content',
+              value: [
+                {
+                  name: {
+                    type: 'text',
+                    name: 'name',
+                    value: 'Click to Explore',
+                  },
+                  color: {
+                    type: 'multiple_choice',
+                    name: 'name',
+                    value: 'purple',
+                  },
+                  size: {
+                    type: 'multiple_choice',
+                    name: 'size',
+                    value: 'large',
+                  },
+                  open_in_new_tab: {
+                    type: 'boolean',
+                    name: 'size',
+                    value: false,
+                  },
+                  url: {
+                    type: 'url_slug',
+                    name: 'url',
+                    value: '#',
+                  },
+                  has_arrow: {
+                    type: 'boolean',
+                    name: 'Show arrows',
+                    value: true,
+                  },
+                  has_icon: {
+                    type: 'asset',
+                    name: 'CTA Icon',
+                    value: [
+                      {
+                        name: 'sources.jpg',
+                        type: 'image/svg',
+                        size: 45376,
+                        description: 'Description of what the asset represents.',
+                        url: '/assets/images/icons/icon-star.svg',
+                        width: 20,
+                        height: 20,
+                        renditions: {
+                          default: {
+                            rendition_id: '85e77523-767b-487e-9be8-78fb0e917b96',
+                            preset_id: 'a6d98cd5-8b2c-4e50-99c9-15192bce2490',
+                            width: 420,
+                            height: 451,
+                            query: 'w=420&h=451&fit=clip&rect=0,0,420,451',
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+            lists: {
+              type: 'modular_content',
+              value: [
+                {
+                  title: 'Lorem ipsum dolor sit amet consectetur. ',
+                  subtitle: 'Lorem ipsum dolor sit amet consectetur.',
+                  content:
+                    'Duis cursus, mi quis viverra ornare, eros dolor interdum nulla, ut commodo diam libero vitae erat.',
+                },
+              ],
+            },
+            more_information: {
+              title: {
+                type: 'text',
+                value: '',
+              },
+              show_tooltip: {
+                type: 'boolean',
+                value: true,
+              },
+              content: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+              },
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+---
+
+<div
+  class:list={[
+    'relative z-20 grid grid-cols-1 gap-x-0 gap-y-14 md:grid-cols-12 md:gap-x-8 md:gap-y-0',
+    topAlignText ? '' : 'items-center',
+  ]}
+>
+  <div class:list={['col-span-1 md:col-span-6']}>
+    {
+      (
+        <div class="w-full">
+          <TextBlockStatic
+            key={contentBlockWithStaggeredTextContent.elements.text_blocks.value[0].system.id}
+            elements={contentBlockWithStaggeredTextContent.elements.text_blocks.value[0].elements}
+          />
+        </div>
+      )
+    }
+  </div>
+
+  <div class:list={[hasPeek ? '-mr-4' : '', 'col-span-1 md:col-span-6 lg:-mr-[calc(50vw_-_100%_-_32px)]']}>
+    <div class="w-full">
+      <slot name="carousel" />
+    </div>
+  </div>
+</div>

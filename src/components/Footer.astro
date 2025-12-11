@@ -1,0 +1,174 @@
+---
+import BaseSectionWrapper from './Base/BaseSectionWrapper.astro';
+import IconWhiteLogoA2 from '~/components/Icons/IconWhiteLogoA2.astro';
+import { formatContentUrl } from '~/utils/kontent/formatContentUrl';
+import BaseImageRenderer from './Base/BaseImageRenderer.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import KeyProofPointBlock from './ProofPoints/KeyProofPointBlock.astro';
+import { ensureTrailingSlash } from '~/utils/string/ensureTrailingSlash';
+import TextBlock from './Content/TextBlock.astro';
+
+const { footerItems } = Astro.props;
+const pathname = Astro.url.pathname;
+
+const hideFooterCard = footerItems?.hide_footer_card?.value?.[0]?.codename === 'yes' ? true : false;
+
+// const currentYear = new Date().getFullYear();
+
+const socialLinks =
+  footerItems?.social_icons.length > 0 &&
+  footerItems?.social_icons.map((social) => {
+    return {
+      icon: {
+        label: social.elements?.icon?.value[0]?.description || `${social?.elements?.title?.value} icon`,
+        url: social?.elements?.icon?.value[0]?.url || '',
+      },
+      link: formatContentUrl(social.elements.link),
+      title: social?.elements?.title?.value,
+    };
+  });
+
+const acknowledgementContent =
+  footerItems?.acknowledgement_content?.length >= 0 && footerItems?.acknowledgement_content[0]?.elements;
+
+const buttonRightLinks = footerItems?.bottom_right_links?.length > 0 && footerItems.bottom_right_links;
+---
+
+<Fragment>
+  {
+    pathname !== '/404' && !hideFooterCard && (
+      <KeyProofPointBlock {...footerItems.key_proof_point[0]?.elements} {...footerItems.key_proof_point[0]?.system} />
+    )
+  }
+  {
+    footerItems.footer_overview_content[0]?.elements &&
+      (isValueNotEmpty(footerItems.footer_overview_content[0]?.elements?.text_blk__title.value) ||
+        isValueNotEmpty(footerItems.footer_overview_content[0]?.elements?.text_blk__sub_title.value) ||
+        isValueNotEmpty(footerItems.footer_overview_content[0]?.elements?.text_blk__description.value)) && (
+        <BaseSectionWrapper blok={footerItems.footer_overview_content[0]?.elements}>
+          <TextBlock
+            blok={footerItems.footer_overview_content[0]?.elements}
+            isSmallTitle={
+              footerItems.footer_overview_content[0]?.elements &&
+              footerItems.footer_overview_content[0]?.elements?.is_small_title?.value[0]?.codename === 'yes'
+                ? true
+                : false
+            }
+          />
+        </BaseSectionWrapper>
+      )
+  }
+  <footer class="bg-purple text-white">
+    <div id="footer-data" data-response={JSON.stringify(footerItems.links_collection)}></div>
+    <div class="flex-col px-5 py-12 md:px-16 md:pt-20 md:pb-10.5">
+      <div class="flex flex-col gap-12 md:flex-row md:justify-between">
+        <div class="flex max-w-[157px] flex-col items-start gap-8">
+          <a href="/" target="_self">
+            <IconWhiteLogoA2 width={157} height={140} class="" />
+          </a>
+          <ul class="flex w-full flex-wrap items-center justify-center gap-3">
+            {
+              socialLinks.length > 0 &&
+                socialLinks.map((social) => {
+                  return (
+                    <li>
+                      <a href={social.link.url} target="_blank">
+                        <div class="w-6">
+                          {isValueNotEmpty(social?.icon?.url) && (
+                            <BaseImageRenderer
+                              {...{
+                                src: social.icon.url,
+                                alt: social.icon.label,
+                                width: 21,
+                                height: 21,
+                                widths: [21],
+                                aspectRatio: '1',
+                                layout: 'contained',
+                              }}
+                              class=""
+                            />
+                          )}
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })
+            }
+          </ul>
+        </div>
+        {
+          footerItems?.links_collection?.length > 0 && (
+            <div class="flex flex-col gap-8 md:flex-row">
+              {footerItems?.links_collection.map((link) => {
+                const collectionLink = formatContentUrl(link?.elements?.collection_link);
+                return (
+                  <div class="md:max-w-46">
+                    {collectionLink.url && collectionLink.label && (
+                      <a href={ensureTrailingSlash(collectionLink.url)} target="_blank" class="text-xl leading-[1.2]">
+                        {collectionLink.label}
+                      </a>
+                    )}
+                    {link?.elements?.sub_links?.linkedItems.length > 0 && (
+                      <ul class="mt-3 flex flex-col gap-3 font-light">
+                        {link?.elements?.sub_links?.linkedItems.map((item) => {
+                          return (
+                            item?.elements?.url?.value &&
+                            item?.elements?.label?.value && (
+                              <li>
+                                <a
+                                  href={ensureTrailingSlash(item.elements.url.value)}
+                                  target="_blank"
+                                  class="transition duration-300 ease-in-out hover:underline hover:underline-offset-2"
+                                >
+                                  {item.elements.label.value}
+                                </a>
+                              </li>
+                            )
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )
+        }
+      </div>
+      {
+        acknowledgementContent && acknowledgementContent?.title?.value && acknowledgementContent?.sub_title?.value && (
+          <div class="my-10 border-y border-purple-900 py-10 md:my-16">
+            <div class="text-xl leading-[1.2]">{acknowledgementContent.title.value}</div>
+            <div class="mt-1 text-base leading-[1.2] font-light">{acknowledgementContent.sub_title.value}</div>
+          </div>
+        )
+      }
+
+      <div class="flex flex-col-reverse justify-between gap-8 md:flex-row">
+        {
+          footerItems?.copyright_text && (
+            <div class="text-sm leading-[1.2] font-light">{footerItems.copyright_text}</div>
+          )
+        }
+        {
+          buttonRightLinks && (
+            <ul class="flex flex-col gap-4 text-sm leading-[1.2] font-normal md:flex-row md:gap-6">
+              {buttonRightLinks.map((link) => {
+                return (
+                  link?.elements?.url?.value &&
+                  link?.elements?.label?.value && (
+                    <li>
+                      <a href={ensureTrailingSlash(link.elements.url.value)} target="_blank">
+                        {link.elements.label.value}
+                      </a>
+                    </li>
+                  )
+                );
+              })}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </footer>
+</Fragment>

@@ -1,0 +1,23 @@
+# Allow remote images from Storyblok
+[images]
+  remote_images = ["https://a.storyblok.com/.*"]
+
+[build]
+  # Your build command
+  command   = "npm run build"
+  # Where Astro emits the final site
+  publish   = "dist"
+  # Where Astro Netlify adapter writes your serverless functions
+  functions = ".netlify/functions-internal/"
+
+# (Optional) Include any helper files your functions need at runtime
+[functions]
+  included_files = ["src/utils/**"]
+
+[dev]
+  # Run Netlify Dev in HTTPS mode on port 8080, proxying to Astro
+  command    = "npm run dev --netlify -- --port 8080"
+  framework  = "#custom"
+  targetPort = 8080
+  port       = 8888
+  # `publish` and `functions` are inherited from the `[build]` context.

@@ -1,0 +1,69 @@
+---
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+import BaseHeading from '../Base/BaseHeading.astro';
+import { getShareUrl } from '~/utils/string/socialShare';
+
+const { href } = Astro.url;
+
+const socialLinks = [
+  {
+    name: 'email',
+    media: {
+      filename: '/assets/images/icons/icon-link-white.svg',
+      alt: 'Share via email',
+    },
+  },
+  {
+    name: 'linkedin',
+    media: {
+      filename: '/assets/images/icons/icon-linkedin-white.svg',
+      alt: 'Share on LinkedIn',
+    },
+  },
+  {
+    name: 'twitter',
+    media: {
+      filename: '/assets/images/icons/icon-twitter-white.svg',
+      alt: 'Share on Twitter',
+    },
+  },
+  {
+    name: 'facebook',
+    media: {
+      filename: '/assets/images/icons/icon-facebook-white.svg',
+      alt: 'Share on Facebook',
+    },
+  },
+];
+---
+
+<div class="flex flex-col items-center gap-6 rounded-lg bg-white md:flex-row">
+  <BaseHeading
+    size="lg"
+    tag="h3"
+    spacing="none"
+    class="self-start font-sans leading-[1.1] font-normal text-black md:self-auto"
+    title={'Share recipe'}
+  />
+  <div class="flex gap-6 self-start">
+    {
+      socialLinks.map((social) => (
+        <a
+          href={getShareUrl(social.name, href, social.name)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-purple flex items-center justify-center overflow-hidden rounded-full p-2 transition-opacity hover:opacity-70"
+        >
+          <BaseImageRenderer
+            src={social.media.filename}
+            alt={social.media.alt}
+            height={32}
+            width={32}
+            layout="responsive"
+            class="object-cover"
+          />
+        </a>
+      ))
+    }
+  </div>
+</div>

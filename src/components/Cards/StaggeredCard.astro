@@ -1,0 +1,62 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseHeading from '../Base/BaseHeading.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import Media from '~/components/Media/Media.astro';
+
+const { card, ...rest } = Astro.props;
+
+const { title, sub_title, description, image_position } = card;
+---
+
+<div class={`grid grid-cols-1 md:grid-cols-12 gap-y-8 md:gap-x-8 md:items-center `} {...rest}>
+  <div
+    class:list={[
+      'mx-auto max-w-[280px] md:col-span-4 md:mx-0 md:max-w-[384px]',
+      image_position?.value[0]?.name === 'right' ? 'md:order-last md:col-start-9' : '',
+    ]}
+  >
+    {
+      card && (
+        <div class="h-[280px] w-[280px] overflow-hidden rounded-lg md:h-auto md:w-auto">
+          <Media blok={card} customLayout={'cover'} />
+        </div>
+      )
+    }
+  </div>
+
+  <div
+    class:list={['md:col-span-6', image_position?.value[0]?.name === 'right' ? 'md:order-first md:col-start-3' : '']}
+  >
+    {
+      title && isKeyNotEmpty(title, 'value') && (
+        <BaseHeading
+          size="lg"
+          tag="h2"
+          spacing="none"
+          class="text-typo-heading mb-6 text-center last:mb-0 md:text-start"
+          title={title.value}
+          data-kontent-element-codename="title"
+        />
+      )
+    }
+    {
+      sub_title && isKeyNotEmpty(sub_title, 'value') && (
+        <CmsRichTextContentRenderer
+          content={sub_title.value}
+          class="text-xl lg:text-2xl"
+          data-kontent-element-codename="sub_title"
+        />
+      )
+    }
+    {
+      description && isValueNotEmpty(description.value) && (
+        <CmsRichTextContentRenderer
+          content={description.value}
+          class="mt-6 text-base"
+          data-kontent-element-codename="description"
+        />
+      )
+    }
+  </div>
+</div>

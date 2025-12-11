@@ -1,0 +1,64 @@
+---
+import ThirdPartyScript from './ThirdPartyScript.astro';
+
+interface ScriptConfig {
+  name: string;
+  script_content: string;
+  script_delay: number;
+  tag: string;
+}
+
+interface Props {
+  script_name?: { value: string };
+  script_content?: { value: string };
+  script_delay?: { value: number | string | any[] };
+  tag?: { value: string | any[] };
+}
+
+const { script_name, script_content, script_delay, tag } = Astro.props;
+
+// Transform single Kontent.ai script to our expected format
+let pageScript: ScriptConfig | null = null;
+
+if (script_content?.value) {
+  // Handle script_delay
+  let delayValue = 0;
+  if (script_delay?.value !== undefined) {
+    const delayData = script_delay.value as any;
+    if (typeof delayData === 'number') {
+      delayValue = delayData;
+    } else if (typeof delayData === 'string') {
+      delayValue = parseInt(delayData);
+    } else if (Array.isArray(delayData) && delayData[0]) {
+      delayValue = parseInt(delayData[0].codename || '0');
+    }
+  }
+
+  // Handle tag
+  let tagValue = 'body';
+  if (tag?.value) {
+    const tagData = tag.value as any;
+    if (typeof tagData === 'string') {
+      tagValue = tagData;
+    } else if (Array.isArray(tagData) && tagData[0]) {
+      tagValue = tagData[0].codename || 'body';
+    }
+  }
+
+  pageScript = {
+    name: script_name?.value || 'Page Script',
+    script_content: script_content.value,
+    script_delay: delayValue,
+    tag: tagValue,
+  };
+}
+---
+
+{
+  pageScript && (
+    <>
+      <ThirdPartyScript scripts={[pageScript]} location="head" pageSpecific={true} />
+      <ThirdPartyScript scripts={[pageScript]} location="body" pageSpecific={true} />
+    </>
+  )
+}

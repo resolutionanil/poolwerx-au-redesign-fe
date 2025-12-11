@@ -1,0 +1,123 @@
+---
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import TextBlockTwoColumn from '../Content/TextBlockTwoColumn.astro';
+import IconRightArrow from '../Icons/IconRightArrow.astro';
+import IconSearch from '../Icons/IconSearch.astro';
+
+const blok = Astro.props;
+
+const searchFilters = blok?.filter_categories?.value || [];
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div x-data="recipeListing()" class="space-y-8 md:space-y-24">
+    <TextBlockTwoColumn blok={blok?.two_column_text_block?.linkedItems?.[0]?.elements} />
+
+    <div class="flex flex-col gap-y-10">
+      <div class="flex flex-col justify-between gap-y-6 md:flex-row md:items-end">
+        {
+          searchFilters && searchFilters.length > 0 && (
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-2">
+              {searchFilters.map((filter: any) => (
+                <button
+                  x-on:click={`applyFilter('${filter.name}')`}
+                  x-bind:class={`isFilterActive('${filter.name}') ? 'bg-purple text-white border-purple' : 'border-purple text-purple'`}
+                  class="cursor-pointer rounded-full border px-4 py-2 text-sm transition-all duration-300"
+                  data-kontent-element-codename={filter.name}
+                >
+                  {filter.name}
+                </button>
+              ))}
+            </div>
+          )
+        }
+        <div class="bg-grey-50 flex h-[67px] w-full items-center rounded-lg px-4 py-6 md:max-w-[330px]">
+          <input
+            type="text"
+            placeholder="Search"
+            class="h-[19px] w-full outline-none"
+            x-model="searchTerm"
+            @input="handleSearchInput()"
+            @keydown="handleKeydown($event)"
+          />
+          <div class="text-purple">
+            <button class="cursor-pointer" @click="performSearch()">
+              <span class="sr-only">icon search</span>
+              <span>
+                <IconSearch width={18} height={18} />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3 md:gap-y-16">
+        <template x-for="item in searchResults.items" :key="item?.id">
+          <div
+            class="card-theme bg-card-background flex h-full flex-col rounded-lg transition-shadow duration-300 hover:shadow-lg"
+          >
+            <div class="flex flex-row gap-x-4 px-4 pt-4 md:flex-col md:p-0">
+              <a :href="item.slug">
+                <span x-text="item.title" class="sr-only"></span>
+                <img
+                  :src="item.image || '/assets/images/illustrations/recipe-listing.png'"
+                  alt="recipe card image"
+                  height="384"
+                  width="384"
+                  class="h-[104px] w-[104px] rounded-lg object-cover md:h-[384px] md:w-[384px] md:rounded-none"
+                />
+              </a>
+              <div class="flex flex-1 flex-col gap-y-4 md:gap-y-6 md:px-8 md:pt-8">
+                <div class="flex flex-wrap gap-x-2 gap-y-2">
+                  <template x-for="category in item.categories" :key="category">
+                    <span
+                      class="bg-card-tag-background max-w-fit min-w-fit rounded px-2 py-1 text-sm font-light text-purple-900"
+                      x-text="category"></span>
+                  </template>
+                </div>
+                <div class="flex-1 space-y-2">
+                  <div
+                    x-show="item.title"
+                    x-text="item.title"
+                    class="text-typo-heading text-2xl leading-[1.1] font-normal md:text-[32px]"
+                  >
+                  </div>
+                  <div x-show="item.content" x-text="item.content" class="text-base leading-[1.2] font-light"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-auto px-4 pb-4 md:px-8 md:pb-8">
+              <a
+                :href="item.slug"
+                class="group border-outline-btn text-outline-btn hover:bg-outline-btn-background-hover hover:text-outline-btn-hover relative mt-6 flex w-full cursor-pointer items-center justify-center space-x-2 rounded-full border bg-transparent px-6 py-4 text-base leading-[1.1] font-normal transition duration-300"
+              >
+                <span>View recipe</span>
+                <span><IconRightArrow /></span>
+              </a>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex w-full items-center justify-center">
+        <button
+          x-show="!isLoadingMore && hasMoreResults()"
+          @click="loadMore()"
+          :disabled="isLoadingMore"
+          :class="isLoadingMore ? 'opacity-50 cursor-not-allowed' : 'hover:bg-purple hover:text-white'"
+          class="border-purple text-purple w-fit cursor-pointer self-center rounded-full border px-4 py-2 text-sm transition-all duration-300"
+          style="display: none;"
+        >
+          Load more
+        </button>
+        <div x-show="isLoadingMore" class="flex flex-col items-center justify-center">
+          <div class="border-purple mb-4 h-8 w-8 animate-spin rounded-full border-b-4"></div>
+          <div class="text-typo-heading text-lg">Loading...</div>
+        </div>
+      </div>
+
+      <div x-show="!isLoading && searchResults.items.length === 0" class="mt-10 text-center" style="display: none;">
+        <div class="text-lg text-gray-500">No results found...</div>
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

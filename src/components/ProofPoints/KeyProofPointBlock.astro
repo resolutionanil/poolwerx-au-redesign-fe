@@ -1,0 +1,35 @@
+---
+import type { KeyProofPoint } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import TextBlock from '../Content/TextBlock.astro';
+import Media from '../Media/Media.astro';
+
+type Props = KeyProofPoint['elements'] & KeyProofPoint['system'];
+
+const data: Props = Astro.props;
+---
+
+<BaseSectionWrapper blok={data} class="flex flex-wrap items-end md:items-center" overlayColor="bg-black/40">
+  {
+    data && (
+      <div class="absolute inset-0 z-0">
+        <Media
+          blok={data}
+          customLayout={'cover'}
+          isFullHeight
+          customWidth="[320, 375, 1440, 1920]"
+          customWidths={[320, 375, 1440, 1920]}
+          customHeight="546"
+          customAspectRatio="375/546"
+          imageClasses="object-cover object-top"
+        />
+      </div>
+    )
+  }
+
+  <div class="relative z-30 grid w-full grid-cols-12">
+    <div class="theme-purple col-span-12 !text-white lg:col-span-7">
+      <TextBlock blok={data} />
+    </div>
+  </div>
+</BaseSectionWrapper>

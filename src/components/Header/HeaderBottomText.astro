@@ -1,0 +1,18 @@
+---
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = {
+  content: string;
+};
+
+const { content } = Astro.props;
+---
+
+{
+  isValueNotEmpty(content) && (
+    <div class="text-purple theme-white bg-lavender px-6 py-4">
+      <CmsRichTextContentRenderer content={content} class="!text-purple text-base" />
+    </div>
+  )
+}

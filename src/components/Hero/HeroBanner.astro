@@ -1,0 +1,36 @@
+---
+import type { HeroTier1 } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import BaseButton from '../Base/BaseButton.astro';
+
+// Define typpe of component per page
+type Props = HeroTier1['elements'] & HeroTier1['system'];
+
+// Explicitly type Astro.props
+const { image, label, title, rich_text, cta_links }: Props = Astro.props;
+
+const ctas =
+  cta_links?.linkedItems.length > 0
+    ? cta_links?.linkedItems.map((link) => {
+        return { ...link.elements };
+      })
+    : null;
+---
+
+<BaseSectionWrapper blok={Astro.props}>
+  {image && <div class="absolute inset-0 z-0 bg-cover bg-center" style={`background-image: url(${image.value})`} />}
+  <div class="relative z-10 mx-auto max-w-6xl text-center">
+    {title && <h1 class="mb-4 text-5xl font-bold">{title.value}</h1>}
+    {label && <p class="mb-8 text-xl">{label.value}</p>}
+    {rich_text && <p class="mb-8 text-xl">{rich_text.value}</p>}
+    {
+      ctas && (
+        <div class="flex flex-wrap justify-center gap-4">
+          {ctas?.map((cta) => (
+            <BaseButton cta={cta} class="w-full md:w-fit" />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

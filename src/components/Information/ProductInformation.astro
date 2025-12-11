@@ -1,0 +1,46 @@
+---
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import BaseHeading from '../Base/BaseHeading.astro';
+import ProductInformationAccordion from '../Accordion/ProductInformationAccordion.astro';
+import type { ProductInformationAccordion as ProductInformationAccordionType } from '~/models';
+
+type Props = ProductInformationAccordionType['elements'] & ProductInformationAccordionType['system'];
+
+const data: Props = Astro.props;
+
+const accordionItems = returnLinkedItems(data?.accordion_items);
+---
+
+<BaseSectionWrapper blok={data}>
+  <div class="grid w-full grid-cols-1 lg:grid-cols-12">
+    <div class="w-full lg:col-span-8 lg:col-start-3">
+      {
+        data?.title && isKeyNotEmpty(data.title, 'value') && (
+          <BaseHeading
+            size="2xl"
+            tag="h2"
+            spacing="none"
+            class="mb-24 text-center last:mb-0"
+            title={data.title.value}
+            data-kontent-element-codename="title"
+          />
+        )
+      }
+      <div data-kontent-element-codename="accordion_items">
+        {
+          accordionItems &&
+            accordionItems.map((info) => {
+              return (
+                <div data-kontent-item-id={info?.id}>
+                  <ProductInformationAccordion accordionInfo={info} accordionTitle={info?.title?.value} />
+                </div>
+              );
+            })
+        }
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

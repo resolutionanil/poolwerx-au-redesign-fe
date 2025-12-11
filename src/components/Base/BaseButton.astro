@@ -1,0 +1,360 @@
+---
+import { buttonStyles, importantButtonStyles } from '~/utils/styles/getButtonStyles';
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { ensureTrailingSlash } from '~/utils/string/ensureTrailingSlash';
+
+import IconRightArrrow from '~/components/Icons/IconRightArrow.astro';
+import IconInfo from '../Icons/IconInfo.astro';
+import IconPlay from '../Icons/IconPlay.astro';
+
+// import BaseImageRenderer from './BaseImageRenderer.astro';
+
+import type { CTAButton, Link, Page } from '~/models/content-types';
+import type { HTMLAttributes } from 'astro/types';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+
+type Props = {
+  cta: CTAButton['elements'] & CTAButton['system'];
+  disabled?: boolean;
+  class?: string;
+  isButton?: boolean;
+  isVideoButton?: boolean;
+  onClick?: string;
+} & HTMLAttributes<'button'> &
+  HTMLAttributes<'a'>;
+
+const {
+  cta,
+  disabled = false,
+  class: className = '',
+  isButton = false,
+  isVideoButton = false,
+  onClick,
+  ...rest
+} = Astro.props;
+
+const ctaColor =
+  isKeyNotEmpty(cta, 'cta__color') &&
+  isKeyNotEmpty(cta?.cta__color, 'value') &&
+  isKeyNotEmpty(cta?.cta__color?.value?.[0], 'codename')
+    ? cta?.cta__color?.value?.[0]?.codename
+    : 'purple';
+
+const ctaSize =
+  isKeyNotEmpty(cta, 'cta__size') &&
+  isKeyNotEmpty(cta?.cta__size, 'value') &&
+  isKeyNotEmpty(cta?.cta__size?.value?.[0], 'codename')
+    ? cta?.cta__size?.value?.[0]?.codename
+    : 'lg';
+
+const ctaText = isKeyNotEmpty(cta, 'cta__text') && isKeyNotEmpty(cta?.cta__text, 'value') ? cta?.cta__text?.value : '';
+
+const ctaTarget =
+  isKeyNotEmpty(cta, 'cta__open_in_new_tab') &&
+  isKeyNotEmpty(cta?.cta__open_in_new_tab, 'value') &&
+  isKeyNotEmpty(cta?.cta__open_in_new_tab?.value?.[0], 'codename') &&
+  cta?.cta__open_in_new_tab?.value?.[0]?.codename === 'true'
+    ? '_blank'
+    : '_self';
+
+const showArrow =
+  isKeyNotEmpty(cta, 'cta__show_arrow') &&
+  isKeyNotEmpty(cta?.cta__show_arrow, 'value') &&
+  isKeyNotEmpty(cta?.cta__show_arrow?.value?.[0], 'codename') &&
+  cta?.cta__show_arrow?.value?.[0]?.codename === 'true'
+    ? true
+    : false;
+
+const icon =
+  isKeyNotEmpty(cta, 'cta__icon') &&
+  isKeyNotEmpty(cta?.cta__icon, 'value') &&
+  isKeyNotEmpty(cta?.cta__icon?.value?.[0], 'url')
+    ? cta?.cta__icon?.value?.[0].url
+    : null;
+
+const ctaLink =
+  isKeyNotEmpty(cta, 'cta__link') &&
+  isKeyNotEmpty(cta?.cta__link, 'linkedItems') &&
+  isKeyNotEmpty(cta?.cta__link?.linkedItems?.[0], 'system') &&
+  (cta?.cta__link?.linkedItems?.[0]?.system?.type === 'page' ||
+    cta?.cta__link?.linkedItems?.[0]?.system?.type === 'product' ||
+    cta?.cta__link?.linkedItems?.[0]?.system?.type === 'article')
+    ? ensureTrailingSlash((cta?.cta__link?.linkedItems?.[0] as Page)?.elements?.slug?.value)
+    : cta?.cta__link?.linkedItems?.[0]?.system?.type === 'link'
+      ? ensureTrailingSlash((cta?.cta__link?.linkedItems?.[0] as Link)?.elements?.url?.value)
+      : '';
+
+const hasToolTip =
+  isKeyNotEmpty(cta, 'cta__show_as_tooltip') &&
+  isKeyNotEmpty(cta?.cta__show_as_tooltip, 'value') &&
+  isKeyNotEmpty(cta?.cta__show_as_tooltip?.value?.[0], 'codename') &&
+  cta?.cta__show_as_tooltip?.value?.[0]?.codename === 'true'
+    ? true
+    : false;
+
+const tooltipTitle =
+  hasToolTip &&
+  isKeyNotEmpty(cta, 'cta__tooltip_title') &&
+  isKeyNotEmpty(cta?.cta__tooltip_title, 'value') &&
+  isValueNotEmpty(cta?.cta__tooltip_title?.value)
+    ? cta?.cta__tooltip_title?.value
+    : '';
+
+const tooltipContent =
+  hasToolTip &&
+  isKeyNotEmpty(cta, 'cta__tooltip_content') &&
+  isKeyNotEmpty(cta?.cta__tooltip_content, 'value') &&
+  isValueNotEmpty(cta?.cta__tooltip_content?.value)
+    ? cta?.cta__tooltip_content?.value
+    : '';
+
+const tooltipButtonAttributes = {
+  'x-data': '{ open: false, toggleTooltip() { this.open = !this.open } }',
+};
+
+const hasVideoUrl = isValueNotEmpty(cta?.cta__video_url?.value);
+const videoUrl = hasVideoUrl ? cta?.cta__video_url?.value : '';
+
+const videoButtonAttributes = {
+  'x-data': '',
+  'x-on:click': `$dispatch('open-lightbox-with-cta', {videoUrl: '${videoUrl}'})`,
+};
+
+const isWTBButton =
+  cta?.cta__is_where_to_buy_button?.value?.[0]?.codename === 'yes' && cta?.cta__where_to_buy_sku ? true : false;
+const WTBSKU = cta?.cta__where_to_buy_sku?.value;
+---
+
+<!-- WTB Buton todo: Tooltip functionality is repeated multiple times here -->{
+  isWTBButton && (
+    <button
+      disabled={disabled}
+      class:list={[importantButtonStyles({ color: ctaColor, size: ctaSize, disabled, class: className }), 'ps-widget']}
+      {...(hasToolTip ? tooltipButtonAttributes : {})}
+      {...(hasVideoUrl ? videoButtonAttributes : {})}
+      {...rest}
+      data-kontent-element-codename="cta__button"
+      ps-widget-type="lightbox"
+      ps-sku={WTBSKU}
+    >
+      {!hasToolTip && icon && (
+        <span class="block w-[26px] pr-2">
+          <img
+            src={cta.cta__icon?.value?.[0]?.url}
+            class="transition-transform md:group-hover:scale-110"
+            width="18"
+            height="18"
+            class="h-auto w-full"
+            alt=""
+          />
+        </span>
+      )}
+
+      {hasToolTip && (
+        // stop the propagation and prevent it from navigating to a link(prevent default behaviour)
+        <div class="group/infoIcon w-[26px] pr-2" x-on:click.stop.prevent="toggleTooltip()">
+          <div class="relative">
+            <IconInfo />
+            <div
+              class="bg-cream absolute bottom-full left-1/2 aspect-square h-7 w-7 -translate-x-1/2 rotate-45 md:hidden md:group-hover/infoIcon:block"
+              x-bind:class="open ? 'block' : 'hidden'"
+              x-on:click.outside="toggleTooltip()"
+              x-cloak
+            />
+          </div>
+
+          <div
+            class="bg-cream theme-cream text-grey absolute bottom-11 left-1/2 z-10 w-full -translate-x-1/2 cursor-pointer space-y-6 rounded-lg p-6 text-sm leading-[1.2] font-normal sm:w-80 md:-left-3 md:hidden md:-translate-x-0 md:group-hover/infoIcon:block"
+            x-bind:class="open ? 'block' : 'hidden'"
+            x-on:click.outside="toggleTooltip()"
+            x-cloak
+          >
+            {tooltipTitle && (
+              <div class="text-purple flex items-center justify-center gap-x-2 text-center leading-[1.2]">
+                <span>
+                  <IconInfo width={23} height={22} />
+                </span>
+                <p class="text-base">{tooltipTitle}</p>
+              </div>
+            )}
+            {isValueNotEmpty(tooltipContent) && (
+              <CmsRichTextContentRenderer content={tooltipContent} class="text-left text-sm" />
+            )}
+          </div>
+        </div>
+      )}
+
+      {ctaText && <span>{ctaText}</span>}
+
+      {showArrow && (
+        <span class="block h-4 w-6 pl-2">
+          <IconRightArrrow />
+        </span>
+      )}
+    </button>
+  )
+}
+
+{
+  (isButton || isVideoButton || hasVideoUrl) && !isWTBButton ? (
+    // x-data of tooltipButtonAttributes will be used if both hasToolTip and hasVideoUrl is true (i.e. the attribute that comes first will be used)
+    <button
+      disabled={disabled}
+      class:list={[buttonStyles({ color: ctaColor, size: ctaSize, disabled, class: className })]}
+      {...(hasToolTip ? tooltipButtonAttributes : {})}
+      {...(hasVideoUrl ? videoButtonAttributes : {})}
+      {...rest}
+      data-kontent-element-codename="cta__button"
+      x-on:click={onClick}
+    >
+      {!hasToolTip && icon && (
+        <span class="block w-[26px] pr-2">
+          {/* <BaseImageRenderer
+            {...{
+              src: icon,
+              alt: 'cta button icon',
+              width: ctaSize === 'sm' ? 18 : 20,
+              widths: [ctaSize === 'sm' ? 18 : 20],
+              aspectRatio: '1',
+              layout: 'contained',
+            }}
+            class="transition-transform md:group-hover:scale-110"
+          /> */}
+          <img
+            src={cta.cta__icon?.value?.[0]?.url}
+            class="transition-transform md:group-hover:scale-110"
+            width="18"
+            height="18"
+            class="h-auto w-full"
+            alt=""
+          />
+        </span>
+      )}
+
+      {hasToolTip && (
+        // stop the propagation and prevent it from navigating to a link(prevent default behaviour)
+        <div class="group/infoIcon w-[26px] pr-2" x-on:click.stop="toggleTooltip()">
+          <div class="relative">
+            <IconInfo />
+            <div
+              class="bg-cream absolute bottom-full left-1/2 aspect-square h-7 w-7 -translate-x-1/2 rotate-45 md:hidden md:group-hover/infoIcon:block"
+              x-bind:class="open ? 'block' : 'hidden'"
+              x-cloak
+            />
+          </div>
+
+          <div
+            class="bg-cream theme-cream text-grey absolute bottom-11 left-1/2 z-10 w-full -translate-x-1/2 cursor-pointer space-y-6 rounded-lg p-6 text-sm leading-[1.2] font-normal sm:w-80 md:-left-3 md:hidden md:-translate-x-0 md:group-hover/infoIcon:block"
+            x-bind:class="open ? 'block' : 'hidden'"
+            x-on:click.outside="toggleTooltip()"
+            x-cloak
+          >
+            {tooltipTitle && (
+              <div class="text-purple flex items-center justify-center gap-x-2 text-center leading-[1.2]">
+                <span>
+                  <IconInfo width={23} height={22} />
+                </span>
+                <p class="text-base">{tooltipTitle}</p>
+              </div>
+            )}
+            {isValueNotEmpty(tooltipContent) && (
+              <CmsRichTextContentRenderer content={tooltipContent} class="text-left text-sm" />
+            )}
+          </div>
+        </div>
+      )}
+
+      {ctaText && <span class="">{ctaText}</span>}
+      {!isVideoButton && showArrow && (
+        <span class:list={['block w-6 pl-2', disabled ? 'text-purple' : '']}>
+          <IconRightArrrow />
+        </span>
+      )}
+      {isVideoButton && (
+        <span class="block w-[26px] pl-2">
+          <IconPlay />
+        </span>
+      )}
+    </button>
+  ) : (
+    ctaLink &&
+    !isWTBButton && (
+      <a
+        href={ctaLink}
+        target={ctaTarget}
+        class:list={[buttonStyles({ color: ctaColor, size: ctaSize, disabled, class: className })]}
+        {...(hasToolTip ? tooltipButtonAttributes : {})}
+        {...rest}
+        data-kontent-element-codename="cta__button"
+      >
+        {!hasToolTip && icon && (
+          <span class="block w-[26px] pr-2">
+            {/* <BaseImageRenderer
+              {...{
+                src: icon,
+                alt: 'cta button icon',
+                width: ctaSize === 'sm' ? 18 : 20,
+                widths: [ctaSize === 'sm' ? 18 : 20],
+                aspectRatio: '1',
+                layout: 'contained',
+              }}
+              class="transition-transform md:group-hover:scale-110"
+            /> */}
+
+            <img
+              src={cta.cta__icon?.value?.[0]?.url}
+              class="transition-transform md:group-hover:scale-110"
+              width="18"
+              height="18"
+              class="h-auto w-full"
+              alt=""
+            />
+          </span>
+        )}
+
+        {hasToolTip && (
+          // stop the propagation and prevent it from navigating to a link(prevent default behaviour)
+          <div class="group/infoIcon w-[26px] pr-2" x-on:click.stop.prevent="toggleTooltip()">
+            <div class="relative">
+              <IconInfo />
+              <div
+                class="bg-cream absolute bottom-full left-1/2 aspect-square h-7 w-7 -translate-x-1/2 rotate-45 md:hidden md:group-hover/infoIcon:block"
+                x-bind:class="open ? 'block' : 'hidden'"
+                x-on:click.outside="toggleTooltip()"
+                x-cloak
+              />
+            </div>
+
+            <div
+              class="bg-cream theme-cream text-grey absolute bottom-11 left-1/2 z-10 w-full -translate-x-1/2 cursor-pointer space-y-6 rounded-lg p-6 text-sm leading-[1.2] font-normal sm:w-80 md:-left-3 md:hidden md:-translate-x-0 md:group-hover/infoIcon:block"
+              x-bind:class="open ? 'block' : 'hidden'"
+              x-on:click.outside="toggleTooltip()"
+              x-cloak
+            >
+              {/* <div class="bg-cream absolute top-full left-8 aspect-square h-7 w-7 -translate-y-1/2 rotate-45" /> */}
+              {tooltipTitle && (
+                <div class="text-purple flex items-center justify-center gap-x-2 text-center leading-[1.2]">
+                  <span>
+                    <IconInfo width={23} height={22} />
+                  </span>
+                  <p class="text-base">{tooltipTitle}</p>
+                </div>
+              )}
+              {isValueNotEmpty(tooltipContent) && (
+                <CmsRichTextContentRenderer content={tooltipContent} class="text-left text-sm" />
+              )}
+            </div>
+          </div>
+        )}
+
+        {ctaText && <span>{ctaText}</span>}
+
+        {showArrow && (
+          <span class="block h-4 w-6 pl-2">
+            <IconRightArrrow />
+          </span>
+        )}
+      </a>
+    )
+  )
+}

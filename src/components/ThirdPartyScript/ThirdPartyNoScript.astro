@@ -1,0 +1,11 @@
+---
+const { scripts } = Astro.props;
+---
+
+{
+  scripts &&
+    scripts.length > 0 &&
+    scripts.map(
+      (script: { script_content: string }) => script.script_content && <Fragment set:html={script.script_content} />
+    )
+}

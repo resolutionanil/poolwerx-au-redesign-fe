@@ -1,0 +1,109 @@
+---
+// Get password and allowed origins from environment variables.
+// Provide sensible defaults.
+const password = import.meta.env.SITE_PASSWORD;
+const allowedOrigins = import.meta.env.ALLOWED_ORIGINS_FOR_AUTH;
+---
+
+<div id="auth-overlay" class="fixed inset-0 z-[9999] flex items-center justify-center bg-white">
+  <div class="mx-4 w-full max-w-sm rounded bg-gray-100 p-8 text-center shadow-lg">
+    <h2 class="mb-4 text-2xl font-bold">Authentication Required</h2>
+    <p id="auth-error" class="mb-4 text-red-500" style="display: none;"></p>
+    <form id="auth-form">
+      <input
+        type="password"
+        id="auth-password"
+        class="mb-4 w-full rounded border p-2"
+        placeholder="Enter password"
+        autocomplete="current-password"
+      />
+      <button
+        type="submit"
+        class="bg-purple w-full cursor-pointer rounded p-2 text-white transition-colors hover:bg-purple-600"
+        >Unlock</button
+      >
+    </form>
+  </div>
+</div>
+
+<style>
+  #auth-overlay.is-hidden {
+    display: none;
+  }
+</style>
+
+<script define:vars={{ sitePassword: password, allowedOrigins: allowedOrigins.split(',').filter(Boolean) }}>
+  // This IIFE runs immediately to prevent content flashing.
+  // Place this component right before the closing </body> tag.
+  (function () {
+    const AUTH_KEY = 'site_authenticated';
+    const overlay = document.getElementById('auth-overlay');
+    const authForm = document.getElementById('auth-form');
+    const passwordInput = document.getElementById('auth-password');
+    const authError = document.getElementById('auth-error');
+
+    function isAuthenticated() {
+      try {
+        return localStorage.getItem(AUTH_KEY) === 'true';
+      } catch (e) {
+        console.error('Could not access localStorage', e);
+        return false;
+      }
+    }
+
+    function isOriginAllowed() {
+      try {
+        const currentOrigin = window.location.origin;
+        return allowedOrigins.includes(currentOrigin);
+      } catch (e) {
+        console.log('Origin not allowed', e);
+        return false;
+      }
+    }
+
+    function hideOverlay() {
+      if (overlay) {
+        overlay.classList.add('is-hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function authenticate(pass) {
+      if (pass === sitePassword) {
+        try {
+          localStorage.setItem(AUTH_KEY, 'true');
+        } catch (e) {
+          console.error('Could not save to localStorage', e);
+        }
+        hideOverlay();
+      } else {
+        if (authError) {
+          authError.textContent = 'Incorrect password. Please try again.';
+          authError.style.display = 'block';
+        }
+        if (passwordInput) {
+          passwordInput.value = '';
+          passwordInput.focus();
+        }
+      }
+    }
+
+    // Attach form listener
+    if (authForm && passwordInput) {
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        authenticate(passwordInput.value);
+      });
+    }
+
+    // Main logic: check auth status and decide whether to show the overlay.
+    if (isOriginAllowed() || isAuthenticated()) {
+      hideOverlay();
+    } else {
+      document.body.style.overflow = 'hidden';
+      if (passwordInput) {
+        passwordInput.focus();
+      }
+    }
+  })();
+</script>

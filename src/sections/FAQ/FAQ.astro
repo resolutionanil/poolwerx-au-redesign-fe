@@ -1,0 +1,130 @@
+---
+import { isHeadingNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+// import IconSearch from '~/components/Icons/IconSearch.astro';
+
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import FAQCardsBlock from '~/components/Cards/FAQCardsBlock.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import CmsRichTextContentRenderer from '~/components//Content/CmsRichTextContentRenderer.astro';
+
+import type { FAQ } from '~/models';
+import BaseButton from '~/components/Base/BaseButton.astro';
+import HeadingTextBlock from '~/components/Content/HeadingTextBlock.astro';
+
+type Props = FAQ['elements'];
+
+const blok = Astro.props;
+
+const faqBlocks = returnLinkedItems(blok?.faq_blocks);
+const bottomCards = returnLinkedItems(blok?.bottom_card);
+
+// const filters = ['filter selected', 'filter default', 'filter default', 'filter default'];
+
+// const filterSelected = 'filter selected';
+---
+
+<BaseSectionWrapper blok={blok}>
+  <!-- text block  -->
+  {
+    blok && isHeadingNotEmpty(blok) && (
+      <HeadingTextBlock blok={blok} class:list="pb-14 md:pb-24 max-w-[696px] md:mx-auto text-center" />
+    )
+  }
+
+  <div class="space-y-16">
+    <!-- filters and search  -->
+    <!-- <div class="flex flex-wrap gap-6 md:items-end md:justify-between">
+    
+      <div class="flex flex-1 flex-wrap items-center gap-4 md:gap-2">
+        {
+          filters?.map((filter) => (
+            <button
+              class:list={[
+                'cursor-pointer rounded-full px-4 py-2 text-sm transition duration-200',
+                filterSelected === filter
+                  ? 'text-filter-selected bg-filter-selected-background'
+                  : 'border-filter text-filter hover:text-filter-selected hover:bg-filter-selected-background border bg-transparent',
+              ]}
+            >
+              {filter}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="relative h-17 w-full md:w-82">
+        <input
+          type="text"
+          placeholder="Search"
+          class="placeholder:text-grey text-grey absolute top-0 left-0 h-full w-full rounded-lg bg-gray-50 px-4 py-6 pr-10 outline-none placeholder:text-base"
+        />
+
+        <button class="absolute text-purple top-1/2 right-4 -translate-y-1/2">
+          <span>
+            <IconSearch />
+          </span>
+        </button>
+      </div>
+    </div> -->
+
+    <!-- faq cards  -->
+    <div class="space-y-16" data-kontent-element-codename="faq_blocks">
+      {
+        isValueNotEmpty(faqBlocks) && (
+          <div class="space-y-16">
+            {faqBlocks?.map((faqBlock) => (
+              <div data-kontent-item-id={faqBlock.id}>
+                <FAQCardsBlock blok={faqBlock} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        isValueNotEmpty(bottomCards) &&
+          bottomCards?.map((card) => {
+            const ctas = returnLinkedItems(card?.cta_list || []);
+
+            return (
+              <div
+                class="bg-card-background card-theme space-y-8 rounded-lg px-4 py-6 md:p-10"
+                data-kontent-item-id={card.id}
+              >
+                <div class="space-y-6">
+                  <BaseHeading
+                    size="lg"
+                    tag="h4"
+                    class="font-normal"
+                    title={card?.title?.value}
+                    spacing="none"
+                    class="w-full md:w-auto md:flex-1"
+                    data-kontent-element-codename="title"
+                  />
+
+                  <CmsRichTextContentRenderer
+                    content={card?.description?.value}
+                    class="mt-4"
+                    data-kontent-element-codename="description"
+                  />
+                </div>
+
+                {ctas && (
+                  <div
+                    class="flex w-full flex-col gap-x-4 gap-y-4 md:w-auto md:flex-row"
+                    data-kontent-element-codename="cta_list"
+                  >
+                    {ctas.map((cta: any) => (
+                      <BaseButton cta={cta} class="max-w-fit md:w-auto" data-kontent-item-id={cta.id} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

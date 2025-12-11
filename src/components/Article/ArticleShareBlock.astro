@@ -1,0 +1,70 @@
+---
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+import BaseHeading from '../Base/BaseHeading.astro';
+import { getShareUrl } from '~/utils/string/socialShare';
+
+const { href } = Astro.url;
+const { blok } = Astro.props;
+
+const socialLinks = [
+  {
+    name: 'email',
+    media: {
+      filename: '/assets/images/icons/icon-link-share.svg',
+      alt: 'Share via email',
+    },
+  },
+  {
+    name: 'linkedin',
+    media: {
+      filename: '/assets/images/icons/icon-linkedin.svg',
+      alt: 'Share on LinkedIn',
+    },
+  },
+  {
+    name: 'twitter',
+    media: {
+      filename: '/assets/images/icons/icon-twitter.svg',
+      alt: 'Share on Twitter',
+    },
+  },
+  {
+    name: 'facebook',
+    media: {
+      filename: '/assets/images/icons/icon-facebook.svg',
+      alt: 'Share on Facebook',
+    },
+  },
+];
+---
+
+<div class="social-share-gradient flex flex-col items-center justify-between rounded-lg px-10 py-6 md:flex-row">
+  <BaseHeading
+    size="lg"
+    tag="h3"
+    spacing="none"
+    class="mb-6 self-start font-sans leading-[1.1] font-normal text-white md:mb-0 md:self-auto"
+    title={blok?.value}
+  />
+  <div class="flex gap-6 self-start">
+    {
+      socialLinks.map((social) => (
+        <a
+          href={getShareUrl(social.name, href, social.name)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-center overflow-hidden rounded-full bg-gray-300 transition-opacity hover:opacity-70"
+        >
+          <BaseImageRenderer
+            src={social.media.filename}
+            alt={social.media.alt}
+            height={48}
+            width={48}
+            layout="responsive"
+            class="object-cover"
+          />
+        </a>
+      ))
+    }
+  </div>
+</div>

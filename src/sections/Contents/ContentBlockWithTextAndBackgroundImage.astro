@@ -1,0 +1,42 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import TextBlockStatic from '~/components/Content/TextBlockStatic.astro';
+
+const { blok } = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok} class="theme-purple">
+  <div class="absolute inset-0 z-10 bg-black/50"></div>
+  {
+    isKeyNotEmpty(blok, 'image') &&
+      isKeyNotEmpty(blok?.image, 'value') &&
+      isKeyNotEmpty(blok?.image?.value?.[0], 'url') &&
+      isValueNotEmpty(blok?.image?.value?.[0]?.url) && (
+        <BaseImageRenderer
+          {...{
+            src: blok?.image?.value?.[0]?.url,
+            alt: blok?.image?.value?.[0]?.name || '',
+            width: 1440,
+            widths: [1440],
+            aspectRatio: '5/3',
+            layout: 'cover',
+          }}
+          class="absolute inset-0 h-full w-full object-cover"
+        />
+      )
+  }
+
+  <!-- text block  -->
+  {
+    isKeyNotEmpty(blok, 'textblock') &&
+      isKeyNotEmpty(blok?.textblock, 'linkedItems') &&
+      isKeyNotEmpty(blok?.textblock?.linkedItems?.[0], 'elements') && (
+        <div class="relative z-20 mx-auto w-full md:max-w-[696px]">
+          <TextBlockStatic elements={blok?.textblock?.linkedItems?.[0]?.elements} />
+        </div>
+      )
+  }
+</BaseSectionWrapper>

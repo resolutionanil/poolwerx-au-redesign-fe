@@ -1,0 +1,93 @@
+---
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+import Tooltip from '../Tooltip/Tooltip.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import BaseCarouselWrapper from '../Base/BaseCarouselWrapper.astro';
+import HeadingTextBlock from '../Content/HeadingTextBlock.astro';
+import LogoCloudStatic from './LogoCloudStatic.astro';
+import { isHeadingNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+const { blok, ...rest } = Astro.props;
+
+const data = blok ?? rest;
+
+const images = data?.logo?.linkedItems || [];
+
+const shouldShowCarousel = images.length > 4;
+
+const carouselConfig = {
+  itemsNo: data?.logos?.linkedItems?.length ?? 0,
+  enableDots: false,
+  enableArrows: false,
+  enableAutoScroll: shouldShowCarousel,
+  autoScrollDir: 'forward',
+  speed: 2.25,
+  mobileSpeed: 1.25,
+  loop: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: shouldShowCarousel,
+    align: 'start',
+    dragFree: true,
+    loop: true,
+    containScroll: 'keepSnaps',
+    watchDrag: false,
+  },
+};
+
+const isHeadingBlockExists = isHeadingNotEmpty(data);
+---
+
+<BaseSectionWrapper blok={data} class="logo-carousel-component relative">
+  {isHeadingBlockExists && <HeadingTextBlock blok={data} />}
+  {
+    shouldShowCarousel ? (
+      <Fragment>
+        <BaseCarouselWrapper
+          isOverflow={true}
+          carouselConfig={carouselConfig}
+          class="hidden md:block"
+          data-kontent-element-codename="logos"
+        >
+          {images?.length > 0 &&
+            [...Array(2)].flatMap(() =>
+              images.map((elem, index: number) => (
+                <div class="embla__slide flex flex-[0_0_25%] items-center justify-center pl-8 lg:flex-[0_0_300px] lg:pl-40">
+                  <div class="item-center grid grid-flow-col justify-center gap-6">
+                    <BaseImageRenderer
+                      layout="contained"
+                      src={elem?.elements?.logo?.value[0]?.url}
+                      alt={elem?.elements?.logo?.value[0]?.description || ''}
+                      width={elem?.elements?.logo?.value[0]?.width}
+                      height={elem?.elements?.logo?.value[0]?.height}
+                    />
+                    {elem.elements?.tooltip_title?.value && elem.elements?.tooltip_content?.value && (
+                      <div class="grid items-center justify-center">
+                        <Tooltip
+                          index={index}
+                          tooltipHeader={elem.elements?.tooltip_title?.value}
+                          tooltipMessage={elem.elements?.tooltip_content?.value}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+        </BaseCarouselWrapper>
+        <LogoCloudStatic images={images} class="block md:hidden" data-kontent-element-codename="logos" />
+      </Fragment>
+    ) : (
+      <LogoCloudStatic images={images} data-kontent-element-codename="logos" />
+    )
+  }
+</BaseSectionWrapper>
+
+<style is:global>
+  .embla__container {
+    align-items: center;
+  }
+
+  body:has(.logo-carousel-component) {
+    overflow-x: hidden;
+  }
+</style>

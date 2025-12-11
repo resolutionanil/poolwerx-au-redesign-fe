@@ -1,0 +1,31 @@
+---
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+
+const blok = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  {
+    ((blok?.article_overview_text && isValueNotEmpty(blok.article_overview_text.value)) ||
+      (blok?.article_overview_sub_text && isValueNotEmpty(blok.article_overview_sub_text.value))) && (
+      <div class="flex flex-col gap-y-6">
+        {blok?.article_overview_text && isValueNotEmpty(blok.article_overview_text.value) && (
+          <CmsRichTextContentRenderer
+            content={blok.article_overview_text.value}
+            class="c-cms-article text-xl font-light md:text-2xl"
+            data-kontent-element-codename="article_overview_text"
+          />
+        )}
+        {blok?.article_overview_sub_text && isValueNotEmpty(blok.article_overview_sub_text.value) && (
+          <CmsRichTextContentRenderer
+            content={blok.article_overview_sub_text.value}
+            class="c-cms-article text-base font-light"
+            data-kontent-element-codename="article_overview_sub_text"
+          />
+        )}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

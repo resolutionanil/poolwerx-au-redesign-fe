@@ -1,0 +1,32 @@
+---
+// utils
+import { getHeadingClasses } from '~/utils/getHeadingStyles';
+
+// components
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+
+// types
+import type { HeadingTextProps } from '~/utils/getHeadingStyles';
+import { twMerge } from 'tailwind-merge';
+
+interface Props extends HeadingTextProps {
+  title: string | {};
+  class?: string;
+  tag?: any;
+}
+
+const { class: className = '', title, tag, size, spacing, ...rest } = Astro.props;
+const styles = getHeadingClasses({ size, spacing });
+
+const Element = tag || 'h2';
+---
+
+{
+  typeof title === 'object' ? (
+    <Element class:list={twMerge(styles, className)} {...rest}>
+      <CmsRichTextContentRenderer content={JSON.stringify(title)} wrapContent={false} />
+    </Element>
+  ) : (
+    <Element class:list={twMerge(styles, className)} {...rest} set:html={title} />
+  )
+}

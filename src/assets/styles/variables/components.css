@@ -1,0 +1,137 @@
+@layer components {
+  .theme-white {
+    --color-background: var(--color-white);
+    --color-typo-caption: var(--color-purple);
+    --color-typo-heading: var(--color-purple);
+    --color-typo-body: var(--color-grey);
+
+    --color-moreinfo-background: color-mix(in oklch, var(--color-purple) 10%, transparent);
+
+    --color-emailInput-background: var(--color-white);
+
+    --color-filter: var(--color-purple);
+    --color-filter-selected: var(--color-white);
+    --color-filter-selected-background: var(--color-purple);
+
+    --color-outline-btn: var(--color-purple);
+    --color-outline-btn-hover: var(--color-purple);
+    --color-outline-btn-background-hover: var(--color-purple-50);
+
+    --color-text-btn: var(--color-purple);
+
+    --color-moreinfo-icon-text: var(--color-white);
+  }
+
+  .theme-purple {
+    --color-background: var(--color-purple);
+    --color-typo-caption: var(--color-white);
+    --color-typo-heading: var(--color-white);
+    --color-typo-body: var(--color-white);
+
+    --color-moreinfo-background: color-mix(in oklch, var(--color-white) 10%, transparent);
+
+    --color-emailInput-background: color-mix(in oklch, var(--color-white) 10%, transparent);
+
+    --color-filter: var(--color-white);
+    --color-filter-selected: var(--color-purple);
+    --color-filter-selected-background: var(--color-white);
+
+    --color-outline-btn: var(--color-white);
+    --color-outline-btn-hover: var(--color-purple);
+    --color-outline-btn-background-hover: var(--color-purple-50);
+
+    --color-text-btn: var(--color-white);
+
+    --color-moreinfo-icon-text: var(--color-purple);
+  }
+
+  .theme-purple.from_top {
+    background: linear-gradient(180deg, #44154c 0%, #712380 100%);
+  }
+
+  .theme-purple.from_bottom {
+    background: linear-gradient(180deg, #712380 0%, #44154c 100%);
+  }
+
+  .theme-lavender {
+    --color-background: var(--color-lavender);
+    --color-typo-caption: var(--color-purple);
+    --color-typo-heading: var(--color-purple);
+    --color-typo-body: var(--color-grey);
+
+    --color-filter: var(--color-purple);
+    --color-filter-selected: var(--color-white);
+    --color-filter-selected-background: var(--color-purple);
+
+    --color-outline-btn: var(--color-purple);
+    --color-outline-btn-hover: var(--color-purple);
+    --color-outline-btn-background-hover: var(--color-purple-50);
+
+    --color-text-btn: var(--color-purple);
+  }
+
+  .theme-lavender.from_bottom {
+    background: linear-gradient(180deg, #fff 0%, #e4c8ff 100%);
+  }
+
+  .theme-lavender.from_top {
+    background: linear-gradient(180deg, #e4c8ff 0%, #fff 100%);
+  }
+
+  .theme-cream {
+    --color-background: var(--color-cream);
+    --color-typo-caption: var(--color-purple);
+    --color-typo-heading: var(--color-purple);
+    --color-typo-body: var(--color-grey);
+
+    --color-emailInput-background: var(--color-white);
+
+    --color-filter: var(--color-purple);
+    --color-filter-selected: var(--color-white);
+    --color-filter-selected-background: var(--color-purple);
+
+    --color-outline-btn: var(--color-purple);
+    --color-outline-btn-hover: var(--color-purple);
+    --color-outline-btn-background-hover: var(--color-purple-50);
+
+    --color-text-btn: var(--color-purple);
+  }
+
+  .theme-cream.from_bottom {
+    background: linear-gradient(180deg, #fff 0%, #f2f1e1 100%);
+  }
+
+  .theme-cream.from_top {
+    background: linear-gradient(180deg, #f2f1e1 0%, #fff 100%);
+  }
+
+  .theme-purple .card-theme,
+  .theme-lavender .card-theme,
+  .theme-cream .card-theme {
+    --color-typo-caption: var(--color-purple);
+    --color-typo-heading: var(--color-purple);
+    --color-typo-body: var(--color-grey);
+    --color-typo-date: var(--color-purple-900);
+
+    --color-card-background: var(--color-white);
+    --color-card-tag-background: var(--color-cream);
+  }
+
+  .theme-white .card-theme {
+    --color-card-background: var(--color-cream);
+    --color-card-tag-background: var(--color-white);
+  }
+
+  .down-traingle::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0px;
+    height: 0px;
+    border-style: solid;
+    border-width: 0 14px 14px 14px;
+    border-color: transparent transparent #f2f1e1 transparent;
+    transform: rotate(0deg);
+  }
+}

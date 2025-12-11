@@ -1,0 +1,62 @@
+---
+import BaseHeading from '../Base/BaseHeading.astro';
+
+type Props = { iconStrips: RichTextProofPoints['elements'] };
+
+const { iconStrips, ...rest } = Astro.props;
+import IconTick from '~/components/Icons/IconTick.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import type { RichTextProofPoints } from '~/models';
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+---
+
+<div class="flex flex-wrap items-start gap-6" {...rest}>
+  <div class="text-typo-heading h-10 w-10">
+    {
+      Array.isArray(iconStrips?.icon?.value) && iconStrips?.icon?.value.length > 0 && (
+        <BaseImageRenderer
+          src={iconStrips?.icon?.value?.[0]?.url}
+          alt={iconStrips?.icon?.value?.[0]?.description || ''}
+          height={40}
+          width={40}
+        />
+      )
+    }
+    {!(Array.isArray(iconStrips?.icon?.value) && iconStrips?.icon?.value.length > 0) && <IconTick />}
+  </div>
+  <div class="flex flex-1 flex-col">
+    {
+      iconStrips.title && (
+        <BaseHeading
+          size="lg"
+          tag="h3"
+          class="leading-[1.1] font-normal last:mb-0"
+          spacing="none"
+          data-kontent-element-codename="icon_strip__title"
+          title={iconStrips.title.value}
+        />
+      )
+    }
+
+    {
+      iconStrips?.sub_title && isValueNotEmpty(iconStrips?.sub_title?.value) && (
+        <CmsRichTextContentRenderer
+          content={iconStrips?.sub_title?.value}
+          class="c-cms-content c-cms-strip-subtitle text-typo-heading mt-2 text-xl md:text-2xl"
+          data-kontent-element-codename="icon_strip__description"
+        />
+      )
+    }
+
+    {
+      iconStrips?.description && isValueNotEmpty(iconStrips?.description?.value) && (
+        <CmsRichTextContentRenderer
+          content={iconStrips.description.value}
+          class="c-cms-content mt-2 text-base"
+          data-kontent-element-codename="icon_strip__description"
+        />
+      )
+    }
+  </div>
+</div>

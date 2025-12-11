@@ -1,0 +1,129 @@
+---
+import BaseButton from '~/components/Base/BaseButton.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import type { SingleProductCard } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = {
+  card: SingleProductCard['elements'] & SingleProductCard['system'];
+  isProductImageOnTopOfTexts?: boolean;
+};
+
+const { card, isProductImageOnTopOfTexts = false, ...rest } = Astro.props;
+
+const ctas = returnLinkedItems(card?.cta_list);
+
+const firstLinkedItem = card?.link?.linkedItems?.[0];
+const linkUrl = firstLinkedItem
+  ? 'slug' in firstLinkedItem.elements
+    ? firstLinkedItem.elements.slug?.value
+    : firstLinkedItem.elements.url?.value
+  : undefined;
+const linkWithTrailingSlash = linkUrl && !linkUrl.endsWith('/') ? `${linkUrl}/` : linkUrl;
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-6',
+    isProductImageOnTopOfTexts ? 'h-full lg:h-auto' : 'grid grid-cols-1 lg:grid-cols-12 lg:items-center lg:gap-4',
+  ]}
+  {...rest}
+>
+  <div
+    class:list={[
+      'mx-auto w-[283px]',
+      isProductImageOnTopOfTexts ? 'lg:w-full' : 'lg:col-span-5 lg:mx-0 lg:w-auto lg:pr-1',
+    ]}
+  >
+    {
+      isValueNotEmpty(card?.image?.value?.[0]?.url) &&
+        (linkWithTrailingSlash ? (
+          <a href={linkWithTrailingSlash}>
+            <BaseImageRenderer
+              {...{
+                src: card?.image.value[0].url,
+                alt: card?.title?.value || 'product',
+                width: 283,
+                height: 248,
+                widths: [283],
+                aspectRatio: '283/248',
+                layout: 'contained',
+              }}
+              class:list={[isProductImageOnTopOfTexts ? 'lg:w-full' : '']}
+            />
+          </a>
+        ) : (
+          <BaseImageRenderer
+            {...{
+              src: card?.image.value[0].url,
+              alt: card?.title?.value || 'product',
+              width: 283,
+              height: 248,
+              widths: [283],
+              aspectRatio: '283/248',
+              layout: 'contained',
+            }}
+            class:list={[isProductImageOnTopOfTexts ? 'lg:w-full' : '']}
+          />
+        ))
+    }
+  </div>
+  <div class:list={['flex flex-1 flex-col gap-y-8', isProductImageOnTopOfTexts ? '' : 'lg:col-span-7 lg:pl-3', '']}>
+    <div class="flex flex-col gap-y-4">
+      {
+        isValueNotEmpty(card?.title?.value) && (
+          <BaseHeading
+            size="lg"
+            tag="h2"
+            spacing="none"
+            class:list={[
+              'text-center leading-[1.1] font-normal last:mb-0',
+              isProductImageOnTopOfTexts ? '' : 'lg:text-start',
+            ]}
+            title={card?.title?.value}
+            data-kontent-element-codename="card.title.codename"
+          />
+        )
+      }
+
+      {
+        isValueNotEmpty(card?.sub_title?.value) && (
+          <CmsRichTextContentRenderer
+            subTitle
+            content={card?.sub_title?.value}
+            wrapContent
+            class:list={[
+              'text-typo-heading text-center font-normal',
+              isProductImageOnTopOfTexts ? '' : 'lg:text-start',
+            ]}
+          />
+        )
+      }
+      {
+        isValueNotEmpty(card?.description?.value) && (
+          <CmsRichTextContentRenderer
+            class:list={['text-typo-body text-center', isProductImageOnTopOfTexts ? '' : 'lg:text-start']}
+            content={card?.description?.value}
+          />
+        )
+      }
+    </div>
+    {
+      ctas && ctas.length > 0 && (
+        <div
+          class:list={[
+            'mt-auto flex flex-wrap items-center justify-center gap-4',
+            isProductImageOnTopOfTexts ? '' : 'lg:justify-start',
+          ]}
+        >
+          {ctas?.map((cta) => (
+            <BaseButton cta={cta} class="w-full md:w-auto" data-kontent-item-id={cta.id} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</div>

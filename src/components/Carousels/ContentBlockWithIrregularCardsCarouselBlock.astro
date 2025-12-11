@@ -1,0 +1,514 @@
+---
+import BaseCarouselWrapper from '../Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import TwoColumnCard from '../Cards/TextImageIrregularCards/TwoColumnCard.astro';
+import TwoRowCard from '../Cards/TextImageIrregularCards/TwoRowCard.astro';
+import { groupCards } from '~/utils/groupIrregularCards';
+
+const carouselConfig = {
+  itemsNo: 3,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+
+const contentBlockWithIrregularCards = {
+  system: {
+    id: '67890def-1234-5678-abcdef-1234567890ab',
+    name: 'content_block_with_irregular_cards',
+    codename: 'content_block_with_irregular_cards',
+    language: 'en-au',
+    type: 'content_block',
+    collection: 'content_site',
+    sitemap_locations: [],
+    last_modified: '2025-05-07T10:00:00Z',
+    workflow: 'default',
+    workflow_step: 'published',
+  },
+  elements: {
+    block_options: {
+      section_id: {
+        type: 'text',
+        name: 'sectionIDHere',
+        value: '#section1',
+      },
+      show_container: {
+        type: 'boolean',
+        name: 'Show Container',
+        value: true,
+      },
+      background_color: {
+        type: 'multiple_choice',
+        name: 'Bgcolor',
+        value: 'purple',
+      },
+      top_spacing: {
+        type: 'multiple_choice',
+        name: 'Bgcolor',
+        value: 'default',
+      },
+      bottom_spacing: {
+        type: 'multiple_choice',
+        name: 'Bgcolor',
+        value: 'default',
+      },
+      show_pattern: {
+        type: 'boolean',
+        name: 'show pattern',
+        value: false,
+      },
+    },
+    irregular_cards: {
+      type: 'modular_content',
+      value: [
+        {
+          system: {
+            id: '12345abc-6789-def0-12345-56789abcdef0',
+            name: 'staggered_card_component',
+            codename: 'staggered_card_component',
+            language: 'en-au',
+            type: 'card_block',
+            collection: 'content_site',
+            sitemap_locations: [],
+            last_modified: '2025-05-06T10:00:00Z',
+            workflow: 'default',
+            workflow_step: 'published',
+          },
+          elements: {
+            has_full_height: {
+              type: 'boolean',
+              name: 'Full Width',
+              value: true, // 'true' or 'false'
+            },
+            category: {
+              type: 'multiple_choice',
+              name: 'Category',
+              value: 'Category1',
+            },
+            title: {
+              type: 'text',
+              name: 'Title',
+              value: 'Risus aliquam enim nisi amet ut eu aliquam praesent',
+            },
+            content: {
+              type: 'rich_text',
+              name: 'Content',
+              value:
+                '<p>Sit tellus ipsum sed cum ut quis ultricies facilisis arcu. Vulputate aenean amet sit sadas amet sit s...</p>',
+            },
+            has_image: {
+              type: 'asset',
+              name: 'Card Image',
+              value: [
+                {
+                  name: 'sources.jpg',
+                  type: 'image/svg',
+                  size: 45376,
+                  description: 'Description of what the asset represents.',
+                  url: '/assets/images/illustrations/staggered-cards.svg',
+                  width: 384,
+                  height: 338,
+                  renditions: {
+                    default: {
+                      rendition_id: '85e77523-767b-487e-9be8-78fb0e917b96',
+                      preset_id: 'a6d98cd5-8b2c-4e50-99c9-15192bce2490',
+                      width: 420,
+                      height: 451,
+                      query: 'w=420&h=451&fit=clip&rect=0,0,420,451',
+                    },
+                  },
+                },
+              ],
+            },
+            image_position: {
+              type: 'multiple_choice',
+              name: 'Image Position',
+              value: 'right', // 'left' or 'right'
+            },
+          },
+        },
+        {
+          system: {
+            id: '12345abc-6789-def0-12345-56789abcdef0',
+            name: 'staggered_card_component',
+            codename: 'staggered_card_component',
+            language: 'en-au',
+            type: 'card_block',
+            collection: 'content_site',
+            sitemap_locations: [],
+            last_modified: '2025-05-06T10:00:00Z',
+            workflow: 'default',
+            workflow_step: 'published',
+          },
+          elements: {
+            has_full_height: {
+              type: 'boolean',
+              name: 'Full Width',
+              value: true, // 'true' or 'false'
+            },
+            category: {
+              type: 'multiple_choice',
+              name: 'Category',
+              value: 'Category1',
+            },
+            title: {
+              type: 'text',
+              name: 'Title',
+              value: 'Lorem ipsum dolor sit amet consectetur. Convallis sapien ',
+            },
+            content: {
+              type: 'rich_text',
+              name: 'Content',
+              value:
+                '<p>Lorem ipsum dolor sit amet consectetur. Diam eu urna dictum velit risus cras interdum vulputate. Volutpat nibh viverra posuere nec. Pulvinar in turpis vel auctor libero facilisis proin facilisis. Viverra in et odio augue. Vitae.</p>',
+            },
+            has_image: {
+              type: 'asset',
+              name: 'Card Image',
+              value: [
+                {
+                  name: 'sources.jpg',
+                  type: 'image/svg',
+                  size: 45376,
+                  description: 'Description of what the asset represents.',
+                  url: '/assets/images/illustrations/staggered-cards.svg',
+                  width: 384,
+                  height: 338,
+                  renditions: {
+                    default: {
+                      rendition_id: '85e77523-767b-487e-9be8-78fb0e917b96',
+                      preset_id: 'a6d98cd5-8b2c-4e50-99c9-15192bce2490',
+                      width: 420,
+                      height: 451,
+                      query: 'w=420&h=451&fit=clip&rect=0,0,420,451',
+                    },
+                  },
+                },
+              ],
+            },
+            image_position: {
+              type: 'multiple_choice',
+              name: 'Image Position',
+              value: 'left', // 'left' or 'right'
+            },
+          },
+        },
+        {
+          system: {
+            id: '12345abc-6789-def0-12345-56789abcdef0',
+            name: 'staggered_card_component',
+            codename: 'staggered_card_component',
+            language: 'en-au',
+            type: 'card_block',
+            collection: 'content_site',
+            sitemap_locations: [],
+            last_modified: '2025-05-06T10:00:00Z',
+            workflow: 'default',
+            workflow_step: 'published',
+          },
+          elements: {
+            has_full_height: {
+              type: 'boolean',
+              name: 'Full Width',
+              value: false, // 'true' or 'false'
+            },
+            category: {
+              type: 'multiple_choice',
+              name: 'Category',
+              value: 'Category1',
+            },
+            title: {
+              type: 'text',
+              name: 'Title',
+              value: 'Lorem ipsum dolor sit amet consectetur. Convallis sapien ',
+            },
+            content: {
+              type: 'rich_text',
+              name: 'Content',
+              value:
+                '<p>Lorem ipsum dolor sit amet consectetur. Diam eu urna dictum velit risus cras interdum vulputate. Volutpat nibh viverra posuere nec. Pulvinar in turpis vel auctor libero facilisis proin facilisis. Viverra in et odio augue. Vitae.</p>',
+            },
+            has_image: {
+              type: 'asset',
+              name: 'Card Image',
+              value: [
+                {
+                  name: 'sources.jpg',
+                  type: 'image/svg',
+                  size: 45376,
+                  description: 'Description of what the asset represents.',
+                  url: '/assets/images/illustrations/staggered-cards.svg',
+                  width: 384,
+                  height: 338,
+                  renditions: {
+                    default: {
+                      rendition_id: '85e77523-767b-487e-9be8-78fb0e917b96',
+                      preset_id: 'a6d98cd5-8b2c-4e50-99c9-15192bce2490',
+                      width: 420,
+                      height: 451,
+                      query: 'w=420&h=451&fit=clip&rect=0,0,420,451',
+                    },
+                  },
+                },
+              ],
+            },
+            image_position: {
+              type: 'multiple_choice',
+              name: 'Image Position',
+              value: 'right', // 'left' or 'right'
+            },
+          },
+        },
+        {
+          system: {
+            id: '12345abc-6789-def0-12345-56789abcdef0',
+            name: 'staggered_card_component',
+            codename: 'staggered_card_component',
+            language: 'en-au',
+            type: 'card_block',
+            collection: 'content_site',
+            sitemap_locations: [],
+            last_modified: '2025-05-06T10:00:00Z',
+            workflow: 'default',
+            workflow_step: 'published',
+          },
+          elements: {
+            has_full_height: {
+              type: 'boolean',
+              name: 'Full Width',
+              value: false, // 'true' or 'false'
+            },
+            category: {
+              type: 'multiple_choice',
+              name: 'Category',
+              value: 'Category1',
+            },
+            title: {
+              type: 'text',
+              name: 'Title',
+              value: 'Lorem ipsum dolor sit amet consectetur. Convallis sapien ',
+            },
+            content: {
+              type: 'rich_text',
+              name: 'Content',
+              value:
+                '<p>Lorem ipsum dolor sit amet consectetur. Diam eu urna dictum velit risus cras interdum vulputate. Volutpat nibh viverra posuere nec. Pulvinar in turpis vel auctor libero facilisis proin facilisis. Viverra in et odio augue. Vitae.</p>',
+            },
+            has_image: {
+              type: 'asset',
+              name: 'Card Image',
+              value: [
+                {
+                  name: 'sources.jpg',
+                  type: 'image/svg',
+                  size: 45376,
+                  description: 'Description of what the asset represents.',
+                  url: '/assets/images/illustrations/staggered-cards.svg',
+                  width: 384,
+                  height: 338,
+                  renditions: {
+                    default: {
+                      rendition_id: '85e77523-767b-487e-9be8-78fb0e917b96',
+                      preset_id: 'a6d98cd5-8b2c-4e50-99c9-15192bce2490',
+                      width: 420,
+                      height: 451,
+                      query: 'w=420&h=451&fit=clip&rect=0,0,420,451',
+                    },
+                  },
+                },
+              ],
+            },
+            image_position: {
+              type: 'multiple_choice',
+              name: 'Image Position',
+              value: 'left', // 'left' or 'right'
+            },
+          },
+        },
+        {
+          system: {
+            id: '12345abc-6789-def0-12345-56789abcdef0',
+            name: 'staggered_card_component',
+            codename: 'staggered_card_component',
+            language: 'en-au',
+            type: 'card_block',
+            collection: 'content_site',
+            sitemap_locations: [],
+            last_modified: '2025-05-06T10:00:00Z',
+            workflow: 'default',
+            workflow_step: 'published',
+          },
+          elements: {
+            has_full_height: {
+              type: 'boolean',
+              name: 'Full Width',
+              value: false, // 'true' or 'false'
+            },
+            category: {
+              type: 'multiple_choice',
+              name: 'Category',
+              value: 'Category1',
+            },
+            title: {
+              type: 'text',
+              name: 'Title',
+              value: 'Lorem ipsum dolor sit amet consectetur. Convallis sapien ',
+            },
+            content: {
+              type: 'rich_text',
+              name: 'Content',
+              value:
+                '<p>Lorem ipsum dolor sit amet consectetur. Diam eu urna dictum velit risus cras interdum vulputate. Volutpat nibh viverra posuere nec. Pulvinar in turpis vel auctor libero facilisis proin facilisis. Viverra in et odio augue. Vitae.</p>',
+            },
+            has_image: {
+              type: 'asset',
+              name: 'Card Image',
+              value: [
+                {
+                  name: 'sources.jpg',
+                  type: 'image/svg',
+                  size: 45376,
+                  description: 'Description of what the asset represents.',
+                  url: '/assets/images/illustrations/staggered-cards.svg',
+                  width: 384,
+                  height: 338,
+                  renditions: {
+                    default: {
+                      rendition_id: '85e77523-767b-487e-9be8-78fb0e917b96',
+                      preset_id: 'a6d98cd5-8b2c-4e50-99c9-15192bce2490',
+                      width: 420,
+                      height: 451,
+                      query: 'w=420&h=451&fit=clip&rect=0,0,420,451',
+                    },
+                  },
+                },
+              ],
+            },
+            image_position: {
+              type: 'multiple_choice',
+              name: 'Image Position',
+              value: 'right', // 'left' or 'right'
+            },
+          },
+        },
+        {
+          system: {
+            id: '12345abc-6789-def0-12345-56789abcdef0',
+            name: 'staggered_card_component',
+            codename: 'staggered_card_component',
+            language: 'en-au',
+            type: 'card_block',
+            collection: 'content_site',
+            sitemap_locations: [],
+            last_modified: '2025-05-06T10:00:00Z',
+            workflow: 'default',
+            workflow_step: 'published',
+          },
+          elements: {
+            has_full_height: {
+              type: 'boolean',
+              name: 'Full Width',
+              value: false, // 'true' or 'false'
+            },
+            category: {
+              type: 'multiple_choice',
+              name: 'Category',
+              value: 'Category1',
+            },
+            title: {
+              type: 'text',
+              name: 'Title',
+              value: 'Lorem ipsum dolor sit amet consectetur. Convallis sapien ',
+            },
+            content: {
+              type: 'rich_text',
+              name: 'Content',
+              value:
+                '<p>Lorem ipsum dolor sit amet consectetur. Diam eu urna dictum velit risus cras interdum vulputate. Volutpat nibh viverra posuere nec. Pulvinar in turpis vel auctor libero facilisis proin facilisis. Viverra in et odio augue. Vitae.</p>',
+            },
+            has_image: {
+              type: 'asset',
+              name: 'Card Image',
+              value: [
+                {
+                  name: 'sources.jpg',
+                  type: 'image/svg',
+                  size: 45376,
+                  description: 'Description of what the asset represents.',
+                  url: '/assets/images/illustrations/staggered-cards.svg',
+                  width: 384,
+                  height: 338,
+                  renditions: {
+                    default: {
+                      rendition_id: '85e77523-767b-487e-9be8-78fb0e917b96',
+                      preset_id: 'a6d98cd5-8b2c-4e50-99c9-15192bce2490',
+                      width: 420,
+                      height: 451,
+                      query: 'w=420&h=451&fit=clip&rect=0,0,420,451',
+                    },
+                  },
+                },
+              ],
+            },
+            image_position: {
+              type: 'multiple_choice',
+              name: 'Image Position',
+              value: 'left', // 'left' or 'right'
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+const desktopOrderedCards = groupCards('desktop', contentBlockWithIrregularCards.elements.irregular_cards.value);
+const mobileOrderedCards = groupCards('mobile', contentBlockWithIrregularCards.elements.irregular_cards.value);
+---
+
+<BaseSectionWrapper blok={contentBlockWithIrregularCards.elements}>
+  {
+    Array.isArray(desktopOrderedCards) && Array.isArray(mobileOrderedCards) && (
+      <>
+        <div class="hidden w-full md:block">
+          <BaseCarouselWrapper arrowsOnRight={true} class="overflow-visible" carouselConfig={carouselConfig}>
+            {desktopOrderedCards?.map((group: any, index: number) => (
+              <div class="embla__slide mr-8 flex-[0_0_100%] last:mr-0 xl:flex-[0_0_616px]">
+                <div class="hidden md:block">
+                  <div class="flex flex-grow flex-row gap-8">
+                    <div class="flex gap-8 overflow-hidden md:h-[652px] md:flex-col">
+                      {group?.small_card?.map((card: any, index: number) => (
+                        <TwoColumnCard key={index} card={card?.elements} />
+                      ))}
+                    </div>
+
+                    {group.large_card && (
+                      <div class="overflow-hidden md:h-[652px]">
+                        <TwoRowCard key={`right-${index}`} card={group.large_card.elements} />
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div class="block md:hidden" />
+              </div>
+            ))}
+          </BaseCarouselWrapper>
+        </div>
+        <div class="w-full md:hidden">
+          <BaseCarouselWrapper carouselConfig={carouselConfig}>
+            {mobileOrderedCards?.map((card: any, index: number) => (
+              <div class="embla__slide mr-8 flex-[0_0_100%] last:mr-0 xl:flex-[0_0_616px]">
+                <TwoRowCard key={index} card={card?.elements} />
+              </div>
+            ))}
+          </BaseCarouselWrapper>
+        </div>
+      </>
+    )
+  }
+</BaseSectionWrapper>

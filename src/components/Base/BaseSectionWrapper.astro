@@ -1,0 +1,111 @@
+---
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import {
+  enableBackgroundPattern,
+  getBackgroundColor,
+  getContainerSize,
+  getSectionSpacing,
+} from '~/utils/styles/getSectionOptions';
+import PatternBackground from '../Patterns/PatternBackground.astro';
+import PatternBackgroundSvgDark from '../Patterns/PatternBackgroundSvgDark.astro';
+import BaseImageRenderer from './BaseImageRenderer.astro';
+
+type Props = {
+  blok: any;
+  class?: string;
+  tag?: string;
+  removeSpacing?: boolean;
+  removeBackgroundOutside?: boolean;
+  overlayColor?: string;
+};
+
+const {
+  blok,
+  class: className = '',
+  tag,
+  removeSpacing = false,
+  removeBackgroundOutside = false,
+  overlayColor = '',
+} = Astro.props;
+
+let sectionIdExists = false;
+let container = 'default';
+let showPattern = false;
+
+sectionIdExists = isKeyNotEmpty(blok?.section_options__section_id, 'value');
+container = isKeyNotEmpty(blok?.section_options__container?.value?.[0], 'codename')
+  ? blok?.section_options__container?.value?.[0].codename
+  : 'default';
+showPattern = isKeyNotEmpty(blok?.section_options__enable_background_drops?.value?.[0], 'codename')
+  ? enableBackgroundPattern(blok?.section_options__enable_background_drops?.value?.[0]?.codename)
+  : false;
+
+const showContainer = getContainerSize(container);
+
+const hasBackgroundImage =
+  blok?.section_options__background_image?.value?.length > 0 &&
+  blok?.section_options__background_image?.value?.[0]?.url &&
+  blok?.section_options__background_image?.value?.[0]?.url !== '';
+
+const Element = tag || 'section';
+
+const topSpacing = removeSpacing ? 'none' : blok?.section_options__spacing_top?.value?.[0]?.codename || 'none';
+const bottomSpacing = removeSpacing ? 'none' : blok?.section_options__spacing_bottom?.value?.[0]?.codename || 'none';
+
+const spacingClasses = getSectionSpacing({
+  bottomSpacing: bottomSpacing,
+  topSpacing: topSpacing,
+});
+---
+
+<Element
+  class:list={[
+    'bg-background text-typo-body relative block w-full overflow-hidden',
+    spacingClasses,
+    className,
+    removeBackgroundOutside
+      ? ''
+      : getBackgroundColor({
+          color: blok?.section_options__background_color?.value?.[0]?.codename || 'white',
+          gradient: blok?.section_options__background_gradient?.value?.[0]?.codename || '',
+        }),
+  ]}
+  id={sectionIdExists ? blok?.section_options__section_id?.value : ''}
+  data-id={sectionIdExists ? blok?.section_options__section_id?.value : ''}
+  data-kontent-item-id={blok?.id || ''}
+  data-kontent-element-codename={blok?.codename || ''}
+>
+  {
+    showPattern && (
+      <div class="absolute -top-16 -left-16 z-20 block h-[444px] w-[428px]">
+        {blok?.section_options__background_color?.value?.[0]?.codename !== 'dark_purple' ? (
+          <PatternBackground />
+        ) : (
+          <PatternBackgroundSvgDark />
+        )}
+      </div>
+    )
+  }
+
+  {
+    hasBackgroundImage && (
+      <div class="absolute inset-0 z-10">
+        <BaseImageRenderer
+          {...{
+            src: blok?.section_options__background_image?.value?.[0]?.url,
+            alt: 'test',
+            width: 1920,
+            widths: [1920],
+            aspectRatio: '1',
+            layout: 'cover',
+          }}
+          class="w-full"
+        />
+      </div>
+    )
+  }
+  <div class:list={[showContainer, showPattern || hasBackgroundImage ? 'relative z-30' : '', 'w-full']}>
+    <slot />
+  </div>
+  {overlayColor && <div class:list={['absolute inset-0 z-20 h-full w-full', overlayColor]} />}
+</Element>

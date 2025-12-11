@@ -1,0 +1,55 @@
+---
+import BaseCarouselWrapper from '~/components/Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '~/components//Base/BaseSectionWrapper.astro';
+import Media from '~/components/Media/Media.astro';
+
+const blok = Astro.props;
+
+const hasMediaContent = blok?.media_collection?.linkedItems?.length > 0;
+
+const carouselConfig = {
+  itemsNo: blok?.media_collection?.linkedItems?.length || 0,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+---
+
+{
+  hasMediaContent && (
+    <BaseSectionWrapper blok={blok} class="-mt-8 w-full overflow-visible first:mt-0" removeSpacing={true}>
+      {blok?.media_collection?.linkedItems?.length > 1 ? (
+        <BaseCarouselWrapper carouselConfig={carouselConfig} isOverflow>
+          {blok?.media_collection?.linkedItems.map(
+            (card) =>
+              card?.elements && (
+                <div
+                  class:list={[['embla__slide mr-8 flex-[0_0_300px] last:mr-0 lg:flex-[0_0_768px]']]}
+                  data-kontent-item-id={card.id}
+                >
+                  <div class="overflow-hidden rounded-lg">
+                    <Media blok={card.elements} customLayout={'cover'} customAspectRatio="768/604" />
+                  </div>
+                </div>
+              )
+          )}
+        </BaseCarouselWrapper>
+      ) : (
+        blok?.media_collection?.linkedItems[0]?.elements && (
+          <div class="overflow-hidden rounded-lg">
+            <Media
+              blok={blok?.media_collection?.linkedItems[0].elements}
+              customLayout={'cover'}
+              customAspectRatio="768/604"
+            />
+          </div>
+        )
+      )}
+    </BaseSectionWrapper>
+  )
+}

@@ -1,0 +1,64 @@
+---
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+const { card = {} } = Astro.props;
+
+const { category, title, content, image_position, has_image } = card;
+---
+
+<div class="w-[592px] overflow-hidden rounded-lg">
+  <div
+    class={`flex flex-col md:flex-row ${image_position?.value === 'right' ? 'md:flex-row-reverse' : ''}
+    `}
+  >
+    {
+      has_image?.value[0] && (
+        <BaseImageRenderer
+          {...{
+            src: '/assets/images/illustrations/nature.svg',
+            alt: 'test',
+            height: 310,
+            width: 289,
+            widths: [289],
+            layout: 'cover',
+          }}
+          class={`h-[300px] w-full md:h-[310px] md:w-[289px]`}
+        />
+      )
+    }
+
+    <div class={` ${image_position?.value === 'left' ? 'bg-cream' : 'bg-grey-50'} flex flex-col justify-center p-8`}>
+      {
+        category && isKeyNotEmpty(category, 'value') && (
+          <div
+            class={`w-fit rounded-sm ${image_position?.value === 'left' ? 'bg-white' : 'bg-purple-50'} px-2 py-1 text-[14px] text-purple-900`}
+          >
+            {category.value}
+          </div>
+        )
+      }
+
+      {
+        title && isKeyNotEmpty(title, 'value') && (
+          <BaseHeading
+            size="lg"
+            tag="h2"
+            spacing="none"
+            class="text-purple mt-5 mb-2 line-clamp-3 text-center last:mb-0 md:text-start"
+            title={title.value}
+          />
+        )
+      }
+      {
+        content && isKeyNotEmpty(content, 'value') && (
+          <CmsRichTextContentRenderer content={content.value} class="!text-grey line-clamp-3" />
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<style></style>

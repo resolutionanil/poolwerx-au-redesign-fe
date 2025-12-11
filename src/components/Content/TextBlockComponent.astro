@@ -1,0 +1,21 @@
+---
+import type { TextBlock as TextBlockType } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import TextBlock from './TextBlock.astro';
+
+type Props = { blok: TextBlockType['elements'] & TextBlockType['system'] };
+
+const { blok, ...rest } = Astro.props;
+const data = blok ?? rest;
+
+const isSmallTitle =
+  (data?.is_small_title?.value || []).findIndex((item) => {
+    return item.codename === 'yes';
+  }) > -1;
+---
+
+<BaseSectionWrapper blok={data}>
+  <div class="mx-auto px-4 md:px-0">
+    <TextBlock isSmallTitle={isSmallTitle} blok={data} />
+  </div>
+</BaseSectionWrapper>

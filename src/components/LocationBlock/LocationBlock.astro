@@ -1,0 +1,57 @@
+---
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import TextBlock from '../Content/TextBlock.astro';
+
+const { blok, ...rest } = Astro.props;
+const data = blok ?? rest;
+---
+
+<BaseSectionWrapper blok={data} class="flex min-h-[540px] items-center justify-center py-20">
+  {
+    data?.background_image?.value[0].url && (
+      <div class="absolute inset-0 z-0">
+        <BaseImageRenderer
+          {...{
+            src: data.background_image.value[0].url,
+            alt: data?.background_image?.value[0].description || '',
+            width: data?.background_image?.value[0].width,
+            height: data?.background_image?.value[0].height,
+            widths: [1920],
+            aspectRatio: '1',
+            layout: 'cover',
+          }}
+          class="h-full w-full object-cover"
+        />
+        <div class="absolute inset-0 bg-black/40" />
+      </div>
+    )
+  }
+
+  <div class="relative z-10 grid w-full grid-cols-12 gap-y-7 px-4">
+    <div class="theme-purple col-span-12 col-start-1 !text-white lg:col-span-5 lg:col-start-4">
+      <TextBlock blok={data} />
+    </div>
+    <!-- <form class="relative col-span-12 col-start-1 lg:col-span-4 lg:col-start-5">
+      <input
+        type="text"
+        placeholder="Enter your postcode/suburb"
+        class="text-grey w-full rounded-full border-1 border-purple-200 bg-white py-5 pr-20 pl-6 text-base shadow-lg"
+      />
+      <button
+        type="submit"
+        class="absolute top-1/2 right-0 flex h-16 w-16 -translate-y-1/2 transform cursor-pointer items-center justify-center rounded-full bg-purple-100"
+        aria-label="Search location"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path
+            d="M17.182 17.4711L12.9635 13.2526M0.818359 8.22241C0.818359 10.1094 1.56797 11.9192 2.90229 13.2535C4.23661 14.5878 6.04634 15.3374 7.93335 15.3374C9.82037 15.3374 11.6301 14.5878 12.9644 13.2535C14.2987 11.9192 15.0483 10.1094 15.0483 8.22241C15.0483 6.3354 14.2987 4.52567 12.9644 3.19135C11.6301 1.85703 9.82037 1.10742 7.93335 1.10742C6.04634 1.10742 4.23661 1.85703 2.90229 3.19135C1.56797 4.52567 0.818359 6.3354 0.818359 8.22241Z"
+            stroke="#712380"
+            stroke-width="1.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </form> -->
+  </div>
+</BaseSectionWrapper>

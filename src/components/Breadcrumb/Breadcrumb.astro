@@ -1,0 +1,153 @@
+---
+import IconAngledArrow from '../Icons/IconAngledArrow.astro';
+
+type Props = {
+  isCenterAligned?: boolean;
+  linkClasses?: string;
+};
+
+const { isCenterAligned = false, linkClasses = '' } = Astro.props;
+
+const currentPath = Astro.url.pathname;
+
+const formatBreadcrumbText = (text: string) => {
+  const loweredText = decodeURIComponent(text).toLowerCase();
+
+  if (loweredText === 'follow-on-formula') {
+    return 'Follow-on Formula';
+  }
+  if (loweredText === 'why-a2') {
+    return 'Why a2™';
+  }
+  if (loweredText === 'true-a2') {
+    return 'True a2® ';
+  }
+
+  if (loweredText === 'a2') {
+    return 'a2™';
+  }
+
+  if (loweredText === 'a2-milk') {
+    return 'a2 Milk®';
+  }
+
+  if (loweredText === 'a2-careline') {
+    return 'a2™ Careline';
+  }
+
+  if (loweredText === 'the-a2-milk-company') {
+    return 'The a2 Milk Company™';
+  }
+
+  const words = loweredText.replace(/[-_]/g, ' ').split(' ');
+  const excludedWords = new Set(['of', 'and', 'or', 'for', 'a2', 'is']);
+
+  const formattedWords = words.map((word) => {
+    if (excludedWords.has(word)) {
+      return word;
+    }
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  });
+
+  let result = formattedWords.join(' ');
+  const lowerResult = result.toLowerCase();
+
+  if (lowerResult.includes('a2 gentle gold')) {
+    result = result.replace(/Gold/gi, 'Gold®');
+  } else if (lowerResult.includes('a2 platinum')) {
+    result = result.replace(/Platinum/gi, 'Platinum®');
+  } else if (lowerResult.includes('a2 nutrition for mothers')) {
+    result = result.replace(/a2 Nutrition for Mothers/gi, 'a2 Nutrition for mothers™');
+  } else if (lowerResult.includes('a2 smart nutrition')) {
+    result = result.replace(/a2 Smart Nutrition/gi, 'a2 Smart Nutrition®');
+  }
+
+  return result;
+};
+
+const getBreadcrumbs = (path: string) => {
+  if (
+    !path ||
+    path === '/' ||
+    path === '/homepage' ||
+    path === '/terms-and-conditions/' ||
+    path === '/terms-and-conditions'
+  )
+    return [];
+
+  const splitPath = path.split('/').filter((segment) => segment !== '');
+  let crumbs: { href: string; text: string }[] = [];
+  let href = '';
+
+  crumbs.push({
+    href: '/',
+    text: 'Home',
+  });
+
+  for (let i = 0; i < splitPath.length; i++) {
+    href += `/${splitPath[i]}`;
+    crumbs.push({
+      href: href + '/',
+      text: formatBreadcrumbText(splitPath[i]),
+    });
+  }
+
+  if (crumbs.length > 0) {
+    crumbs[crumbs.length - 1] = {
+      href: '',
+      text: crumbs[crumbs.length - 1].text,
+    };
+  }
+
+  return crumbs;
+};
+
+const breadcrumbs = getBreadcrumbs(currentPath);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: breadcrumb.text,
+    item: breadcrumb.href ? new URL(breadcrumb.href, Astro.url.origin).href : Astro.url.href,
+  })),
+};
+---
+
+{
+  breadcrumbs && breadcrumbs.length > 0 && (
+    <>
+      <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+      <div class="o-container bg-white">
+        <div class="py-4">
+          <ol
+            class:list={[
+              'leading-1.2 flex flex-wrap items-center text-sm font-light',
+              isCenterAligned ? 'justify-center' : 'justify-start',
+            ]}
+          >
+            {breadcrumbs.map((breadcrumb, i) => {
+              const isDesktop = i < breadcrumbs.length - 2;
+
+              return (
+                <li class:list={['leading-default flex items-center', linkClasses, isDesktop ? 'hidden md:flex' : '']}>
+                  {breadcrumb.href ? (
+                    <a class="text-grey font-light transition duration-300 md:hover:underline" href={breadcrumb.href}>
+                      {breadcrumb.text}
+                    </a>
+                  ) : (
+                    <span class="text-purple font-normal">{breadcrumb.text}</span>
+                  )}
+
+                  {i !== breadcrumbs.length - 1 && <IconAngledArrow class="mx-2" />}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+    </>
+  )
+}

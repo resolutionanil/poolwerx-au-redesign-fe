@@ -1,0 +1,89 @@
+---
+import MoreInformationAccordion from '~/components/Accordion/MoreInformationAccordion.astro';
+import BaseButton from '~/components/Base/BaseButton.astro';
+import BaseCaption from '~/components/Base/BaseCaption.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import Media from '~/components/Media/Media.astro';
+import type { HeroTier1 } from '~/models';
+
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+type Props = HeroTier1['elements'] & HeroTier1['system'];
+
+const blok: Props = Astro.props;
+
+const ctas = returnLinkedItems(blok.cta_links);
+
+const infoBox = returnLinkedItems(blok?.info_box);
+---
+
+<BaseSectionWrapper
+  blok={blok}
+  removeSpacing={true}
+  class="relative flex min-h-[600px] overflow-hidden pt-10 pb-[96%] md:items-center md:py-16"
+>
+  <div class="absolute inset-0 z-10 h-full w-full">
+    {
+      blok && (
+        <Media
+          blok={blok}
+          isFullHeight={true}
+          customLayout={'cover'}
+          customAspectRatio="375/912"
+          customWidth="1440"
+          customWidths={[375, 1440]}
+          imageClasses="!object-bottom md:object-center"
+        />
+      )
+    }
+  </div>
+
+  <div class="object relative z-20 grid grid-cols-1 items-center gap-x-8 md:grid-cols-12">
+    <!-- text block  -->
+    <div class="space-y-10 md:col-span-6 md:col-start-1">
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <div>
+            {blok?.label?.value && <BaseCaption caption={blok.label.value} data-kontent-element-codename="label" />}
+            {
+              blok?.title?.value && (
+                <BaseHeading
+                  title={blok.title.value}
+                  tag="h1"
+                  size="3xl"
+                  spacing="none"
+                  data-kontent-element-codename="title"
+                />
+              )
+            }
+          </div>
+
+          {
+            blok?.description?.value && (
+              <CmsRichTextContentRenderer
+                content={blok.description.value}
+                class="text-xl lg:text-2xl"
+                data-kontent-element-codename="description"
+              />
+            )
+          }
+        </div>
+
+        {
+          ctas && (
+            <div class="flex flex-col gap-4 md:flex-row md:flex-wrap" data-kontent-element-codename="cta_links">
+              {ctas?.map((cta) => (
+                <BaseButton cta={cta} class="w-full md:w-fit" data-kontent-item-id={cta.id} />
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <!-- more information  -->
+      {infoBox && infoBox.map((item) => <MoreInformationAccordion blok={item} data-kontent-item-id={item.id} />)}
+    </div>
+  </div>
+</BaseSectionWrapper>

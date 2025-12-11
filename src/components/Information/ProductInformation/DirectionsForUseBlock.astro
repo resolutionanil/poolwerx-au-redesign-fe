@@ -1,0 +1,53 @@
+---
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import type { ProductAccordionDirectionsForUse } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = {
+  blok: ProductAccordionDirectionsForUse['elements'] & ProductAccordionDirectionsForUse['system'];
+};
+
+const { blok } = Astro.props;
+
+const directionItems = returnLinkedItems(blok?.directions);
+---
+
+{
+  directionItems && isValueNotEmpty(directionItems) && (
+    <ol class="mb-6 list-none space-y-6">
+      {directionItems?.map((step, index: number) => (
+        <li class="flex items-start space-x-4" data-kontent-item-id={step.id}>
+          {isValueNotEmpty(step?.icon?.value?.[0]?.url) && (
+            <div class="h-16 w-16" data-kontent-element-codename="icon">
+              <BaseImageRenderer
+                {...{
+                  src: step?.icon?.value?.[0]?.url,
+                  alt: 'direction icon',
+                  width: 64,
+                  height: 64,
+                  widths: [64],
+                  aspectRatio: '1',
+                  layout: 'contained',
+                }}
+                class=""
+              />
+            </div>
+          )}
+
+          <div class="flex-1">
+            <div class="flex items-start">
+              <span class="mr-2 text-base font-light">{index + 1}.</span>
+              <CmsRichTextContentRenderer
+                content={step?.content?.value}
+                class="text-base font-light"
+                data-kontent-element-codename="content"
+              />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}

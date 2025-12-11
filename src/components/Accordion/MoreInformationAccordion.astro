@@ -1,0 +1,54 @@
+---
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import IconDropDown from '../Icons/IconDropDown.astro';
+import IconTooltip from '../Icons/IconTooltip.astro';
+import type { MoreInfoAccordion } from '~/models';
+
+type Props = {
+  blok: MoreInfoAccordion['elements'] & MoreInfoAccordion['system'];
+  class?: string;
+};
+
+const { blok, class: className = '', ...rest } = Astro.props;
+---
+
+<div x-data="accordion({ open: false })" class="w-full" {...rest}>
+  <div
+    @click="toggle"
+    class:list={['bg-moreinfo-background w-full cursor-pointer rounded-lg', className]}
+    data-kontent-element-codename="more_info_accordion__"
+  >
+    <div class="text-typo-heading flex items-center justify-between p-4">
+      <div class="flex items-center space-x-2">
+        <IconTooltip fillColor="fill-moreinfo-icon-text" />
+        <span class="text-sm leading-[1.1]"> More Information </span>
+      </div>
+
+      <div :class="{'rotate-180 ': open}" class="text-typo-heading cursor-pointer transition-transform duration-300">
+        <IconDropDown />
+      </div>
+    </div>
+    {
+      blok?.description && isKeyNotEmpty(blok?.description, 'value') && (
+        <div x-show="open" x-collapse.duration.300ms style="display: none;">
+          <CmsRichTextContentRenderer
+            content={blok.description.value}
+            class="overflow-hidden px-4 pb-4 text-left text-base"
+          />
+        </div>
+      )
+    }
+  </div>
+</div>
+<style>
+  @supports (-webkit-touch-callout: none) {
+    [x-collapse] {
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      transition-property: height;
+      transition-duration: 300ms;
+      will-change: height;
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import type { ArticleContent } from '~/models';
+import { formatArticleContentComponents } from '~/utils/kontent/articleContentComponents';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import ArticleShareBlock from './ArticleShareBlock.astro';
+
+type Props = ArticleContent['elements'] &
+  ArticleContent['system'] & {
+    bottom_copyright_text: { value: string };
+    share_text: { value: string };
+  };
+
+const blok: Props = Astro.props;
+
+const componentsMapper = formatArticleContentComponents(blok?.article_components?.linkedItems || []);
+---
+
+<BaseSectionWrapper blok={blok} tag="article" class="!py-16 md:!py-28">
+  <div class="grid grid-cols-1 md:grid-cols-12 md:gap-x-8 lg:px-6">
+    <div class="md:col-span-10 md:col-start-2 lg:col-span-8 lg:col-start-3">
+      <div class="grid grid-cols-1 gap-y-16">
+        {componentsMapper.map(({ component: Component, props }) => <Component {...props} />)}
+      </div>
+      {
+        ((blok?.bottom_copyright_text && isValueNotEmpty(blok.bottom_copyright_text.value)) ||
+          (blok?.share_text && isValueNotEmpty(blok.share_text.value))) && (
+          <div class="mt-16 flex flex-col gap-y-16">
+            {blok?.bottom_copyright_text && isValueNotEmpty(blok.bottom_copyright_text.value) && (
+              <CmsRichTextContentRenderer
+                content={blok.bottom_copyright_text.value}
+                class="c-cms-article text-base font-light"
+                data-kontent-element-codename="bottom_copyright_text"
+              />
+            )}
+            {blok?.share_text && isValueNotEmpty(blok.share_text.value) && <ArticleShareBlock blok={blok.share_text} />}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

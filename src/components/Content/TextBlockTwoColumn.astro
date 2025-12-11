@@ -1,0 +1,24 @@
+---
+import type { TwoColumnTextBlock } from '~/models';
+import TextBlock from './TextBlock.astro';
+
+type Props = {
+  blok: TwoColumnTextBlock['elements'];
+};
+
+const { blok, ...rest } = Astro.props;
+const data = blok ?? rest;
+
+const textBlockLeft = data?.text_block_left?.linkedItems[0]?.elements;
+const textBlockRight = data?.text_block_right?.linkedItems[0]?.elements;
+---
+
+<div class="flex w-full flex-col gap-8 md:flex-row">
+  <div class="flex-1">
+    <TextBlock blok={textBlockLeft} />
+  </div>
+
+  <div class="flex-1">
+    <TextBlock blok={textBlockRight} />
+  </div>
+</div>

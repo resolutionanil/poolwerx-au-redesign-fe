@@ -1,0 +1,49 @@
+---
+import type { ProductProofPoints } from '~/models';
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = {
+  blok: ProductProofPoints['elements'] & ProductProofPoints['system'];
+};
+
+const { blok } = Astro.props;
+
+const proofPointsItems = returnLinkedItems(blok?.proof_points);
+---
+
+{
+  proofPointsItems && proofPointsItems?.length > 0 && (
+    <div class="mt-6 flex flex-col gap-y-8" data-kontent-element-codename="proof_points">
+      {proofPointsItems.map((item) => {
+        return (
+          <div class="flex items-center gap-x-4" data-kontent-item-id={item.id}>
+            {isValueNotEmpty(item?.icon?.value?.[0]?.url) && (
+              <div class="h-8 w-8 flex-shrink-0" data-kontent-element-codename="icon">
+                <BaseImageRenderer
+                  {...{
+                    src: item?.icon?.value?.[0]?.url,
+                    alt: 'cta button icon',
+                    width: 32,
+                    widths: [32],
+                    height: 32,
+                    aspectRatio: 1 / 1,
+                    layout: 'fixed',
+                  }}
+                  class=""
+                />
+              </div>
+            )}
+
+            {isValueNotEmpty(item?.title?.value) && (
+              <div class="text-typo-heading text-2xl font-light" data-kontent-element-codename="title">
+                {item?.title?.value}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  )
+}

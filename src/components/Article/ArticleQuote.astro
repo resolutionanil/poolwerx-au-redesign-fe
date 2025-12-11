@@ -1,0 +1,38 @@
+---
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import IconTestimonialComma from '../Icons/IconTestimonialComma.astro';
+import BaseHeading from '../Base/BaseHeading.astro';
+
+const blok = Astro.props;
+---
+
+<BaseSectionWrapper tag="div" blok={blok} removeSpacing={true}>
+  <div class="flex flex-row items-center gap-6">
+    <IconTestimonialComma class:list="self-start flex-shrink-0" width={48} height={40} />
+    <blockquote>
+      {
+        isValueNotEmpty(blok?.quote_text?.value) && (
+          <BaseHeading
+            size="md"
+            tag="q"
+            spacing="none"
+            title={blok?.quote_text?.value}
+            class="text-start leading-[1.1] font-normal"
+            data-kontent-element-codename="quote_block__quote_text"
+          />
+        )
+      }
+      {
+        isValueNotEmpty(blok?.quote_sub_text?.value) && (
+          <cite
+            class="mt-6 block text-start text-base leading-[1.4] font-light not-italic"
+            data-kontent-element-codename="quote_block__quote_subtext"
+          >
+            {blok.quote_sub_text.value}
+          </cite>
+        )
+      }
+    </blockquote>
+  </div>
+</BaseSectionWrapper>

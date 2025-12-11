@@ -1,0 +1,114 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import { findImage, getImageUrl, getImageSourceSet } from '~/utils/image/image';
+import {
+  getImagesOptimized,
+  astroAssetsOptimizer,
+  unpicOptimizer,
+  isUnpicCompatible,
+  type ImageProps,
+} from '~/utils/image/imagesOptimizations';
+
+type Props = ImageProps;
+type ImageType = {
+  src: string;
+  attributes: HTMLAttributes<'img'>;
+};
+
+const props = Astro.props;
+
+if (!props.alt) {
+  props.alt = '';
+}
+
+if (props.alt === undefined || props.alt === null) {
+  throw new Error();
+}
+
+if (typeof props.width === 'string') {
+  props.width = parseInt(props.width);
+}
+
+if (typeof props.height === 'string') {
+  props.height = parseInt(props.height);
+}
+
+if (!props.loading) {
+  props.loading = 'lazy';
+}
+
+if (!props.decoding) {
+  props.decoding = 'async';
+}
+
+let desktopSrc = props.src;
+let mobileSrc = props.srcMobile;
+
+const _image = await findImage(desktopSrc);
+const _imageMobile = await findImage(mobileSrc);
+
+let image: ImageType | undefined = undefined;
+
+if (_image !== null && typeof _image === 'object') {
+  image = await getImagesOptimized(_image, props, astroAssetsOptimizer);
+} else if (
+  typeof _image === 'string' &&
+  (_image.startsWith('http://') || _image.startsWith('https://')) &&
+  isUnpicCompatible(_image)
+) {
+  image = await getImagesOptimized(_image, props, unpicOptimizer);
+} else if (_image) {
+  image = await getImagesOptimized(_image, props);
+}
+
+let mobileImage: ImageType | undefined = undefined;
+
+if (_imageMobile !== null && typeof _imageMobile === 'object') {
+  mobileImage = await getImagesOptimized(_imageMobile, props, astroAssetsOptimizer);
+} else if (
+  typeof _imageMobile === 'string' &&
+  (_imageMobile.startsWith('http://') || _imageMobile.startsWith('https://')) &&
+  isUnpicCompatible(_imageMobile)
+) {
+  mobileImage = await getImagesOptimized(_imageMobile, props, unpicOptimizer);
+} else if (_imageMobile) {
+  mobileImage = await getImagesOptimized(_imageMobile, props);
+}
+
+if (image && props?.focus && image?.attributes?.srcset) {
+  image.src = getImageUrl(
+    image.src,
+    Number(image?.attributes?.width || 0),
+    Number(image?.attributes?.height || 0),
+    props.focus
+  );
+  image.attributes.srcset = getImageSourceSet(image.attributes.srcset, props.focus);
+}
+
+if (mobileImage && props?.mobileFocus && mobileImage?.attributes?.srcset) {
+  mobileImage.src = getImageUrl(
+    mobileImage.src,
+    Number(mobileImage?.attributes?.width || 0),
+    Number(mobileImage?.attributes?.height || 0),
+    props.mobileFocus
+  );
+  mobileImage.attributes.srcset = getImageSourceSet(mobileImage.attributes.srcset, props.mobileFocus);
+}
+---
+
+{
+  !image ? (
+    <Fragment />
+  ) : _imageMobile && _imageMobile !== '' ? (
+    <picture>
+      <source media="(min-width:768px)" srcset={image.src || mobileImage?.src} />
+      <source media="(min-width:0px)" srcset={mobileImage?.attributes.srcset} />
+      <img src={image.src || mobileImage?.src} {...image.attributes} alt={image.attributes.alt} />
+    </picture>
+  ) : (
+    <img src={image.src} {...image.attributes} alt={image.attributes.alt} />
+  )
+}
+
+{/*props.preload && image && <Fragment slot="preloadImage">Hello there from image</Fragment>*/}

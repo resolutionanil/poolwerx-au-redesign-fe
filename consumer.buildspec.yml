@@ -1,0 +1,19 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+  build:
+    commands:
+      - npm install
+      - 'echo "web: npm start" > Procfile'
+      - echo $CODEBUILD_RESOLVED_SOURCE_VERSION-$CODEBUILD_BUILD_NUMBER > ./build_id
+      - npm run build
+artifacts:
+  files:
+    - '**/*'
+  discard-paths: no
+cache:
+  paths:
+    - 'node_modules/**/*'

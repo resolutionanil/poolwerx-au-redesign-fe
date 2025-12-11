@@ -1,0 +1,31 @@
+---
+import Breadcrumb from '~/components/Breadcrumb/Breadcrumb.astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import type { SiteRoot, TextBlock as TextBlockType, HeroTier4 as HeroType } from '~/models';
+import { fetchSpotLightRootPage } from '~/utils/kontent';
+import HeroTier4 from '~/sections/Hero/HeroTier4.astro';
+import TextBlockComponent from '~/components/Content/TextBlockComponent.astro';
+
+const rootPage = 'A2 Milk Root';
+
+const sitePromises: [Promise<SiteRoot>] = [
+  // fetch site root kontent.ai via slug
+  fetchSpotLightRootPage(rootPage),
+];
+
+// get site config by slug url
+const [siteConfig]: [SiteRoot] = await Promise.all([...sitePromises]);
+
+const hero_404 = siteConfig?.elements?.a2_404_hero?.linkedItems?.[0]?.elements || null;
+const hero_text_block = siteConfig?.elements?.a2_404_text?.linkedItems?.[0]?.elements || null;
+---
+
+<BaseLayout siteConfig={siteConfig.elements}>
+  <Breadcrumb />
+  {hero_404 && <HeroTier4 blok={hero_404 as HeroType['elements'] & HeroType['system']} />}
+  {
+    hero_text_block && (
+      <TextBlockComponent blok={hero_text_block as TextBlockType['elements'] & TextBlockType['system']} />
+    )
+  }
+</BaseLayout>

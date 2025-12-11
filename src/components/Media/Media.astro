@@ -1,0 +1,201 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import BaseVideoIframe from '~/components/Base/BaseVideoIframe.astro';
+import BaseButton from '~/components/Base/BaseButton.astro';
+
+import type { CTAButton } from '~/models/content-types';
+import type { Layout } from '~/utils/image/imagesOptimizations';
+import { ElementType } from '@kontent-ai/delivery-sdk';
+import type { Media } from '~/models';
+
+type Props = {
+  blok: Media;
+  loadingType?: 'eager' | 'lazy';
+  customWidth?: string;
+  customWidths?: number[];
+  customHeight?: string;
+  customAspectRatio?: string;
+  customLayout?: Layout;
+  imageClasses?: string;
+  isFullHeight?: boolean;
+  openImageInLightbox?: boolean;
+  autoScaleVideo?: boolean;
+};
+
+const {
+  blok,
+  loadingType = 'lazy',
+  customWidth,
+  customHeight,
+  customWidths,
+  customAspectRatio,
+  customLayout,
+  imageClasses = '',
+  isFullHeight = false,
+  openImageInLightbox = false,
+  ...rest
+} = Astro.props;
+
+const handleWidth = () => {
+  let width = 800;
+
+  if (customWidth !== undefined && customWidth !== '') return parseInt(customWidth, 10);
+
+  return width;
+};
+
+const handleHeight = () => {
+  let height = '';
+
+  if (customHeight !== undefined && customHeight !== '') return parseInt(customHeight, 10);
+
+  return height;
+};
+
+const handleAspectRatio = () => {
+  let aspectRatio = '1/1';
+
+  if (customAspectRatio !== undefined && customAspectRatio !== '') return customAspectRatio;
+
+  if (customWidth !== undefined && customWidth !== '' && customHeight !== undefined && customHeight !== '')
+    return `${parseInt(customWidth) / parseInt(customHeight)}`;
+
+  return aspectRatio;
+};
+
+const desktopImageExists =
+  isKeyNotEmpty(blok, 'media__desktop_image') && isValueNotEmpty(blok?.media__desktop_image?.value?.[0]?.url);
+const mobileImageExists =
+  isKeyNotEmpty(blok, 'media__mobile_image') && isValueNotEmpty(blok?.media__mobile_image?.value?.[0]?.url);
+
+const imageExists = desktopImageExists || mobileImageExists;
+const imageAltExists = isKeyNotEmpty(blok, 'media__alt') && isValueNotEmpty(blok?.media__alt?.value);
+
+const getAspectRatio = handleAspectRatio();
+const getWidth = handleWidth();
+const getHeight = handleHeight();
+const getWidths = customWidths && customWidths?.length > 0 ? customWidths : null;
+const getLayout = customLayout ? customLayout : 'contained';
+
+const openVideoInLightbox =
+  isKeyNotEmpty(blok, 'media__open_in_light_box') &&
+  isValueNotEmpty(blok?.media__open_in_light_box?.value?.[0]?.codename) &&
+  blok?.media__open_in_light_box?.value?.[0]?.codename === 'yes';
+
+const videoUrlExists = isKeyNotEmpty(blok, 'media__video_url') && isValueNotEmpty(blok?.media__video_url?.value);
+
+const assetsVideoExists = isKeyNotEmpty(blok, 'media__video') && isValueNotEmpty(blok?.media__video?.value?.[0]?.url);
+
+const videoExists = videoUrlExists || assetsVideoExists;
+
+const hideVideoControls =
+  isKeyNotEmpty(blok, 'media__hide_video_controls') &&
+  isValueNotEmpty(blok?.media__hide_video_controls?.value?.[0]?.codename) &&
+  blok?.media__hide_video_controls?.value?.[0]?.codename.toLowerCase() === 'yes'
+    ? true
+    : false;
+
+const autoplayVideos =
+  isKeyNotEmpty(blok, 'media__autoplay_videos') &&
+  isValueNotEmpty(blok?.media__autoplay_videos?.value?.[0]?.codename) &&
+  blok?.media__autoplay_videos?.value?.[0]?.codename.toLowerCase() === 'yes'
+    ? true
+    : false;
+
+const videoUrl = videoExists
+  ? videoUrlExists
+    ? blok?.media__video_url?.value
+    : blok?.media__video?.value?.[0]?.url
+  : null;
+
+const image = imageExists
+  ? {
+      src: desktopImageExists
+        ? blok?.media__desktop_image?.value?.[0]?.url
+        : blok?.media__mobile_image?.value?.[0]?.url || '',
+      srcMobile: mobileImageExists ? blok?.media__mobile_image?.value?.[0]?.url : '',
+      alt: imageAltExists ? blok?.media__alt?.value : '',
+      width: getWidth,
+      height: getHeight,
+      widths: getWidths,
+      aspectRatio: getAspectRatio,
+      loading: loadingType,
+      layout: getLayout,
+    }
+  : null;
+
+const watchVideoCta = {
+  cta__color: { name: 'Color', type: ElementType.MultipleChoice, value: [{ name: 'white', codename: 'white' }] },
+  cta__icon: { name: 'Icon', type: ElementType.Asset, value: [] },
+  cta__show_arrow: { name: 'Show arrow', type: ElementType.MultipleChoice, value: [] },
+  cta__size: { name: 'Size', type: ElementType.MultipleChoice, value: [] },
+  cta__text: { name: 'Text', type: ElementType.Text, value: 'Watch Video' },
+} as unknown as CTAButton['elements'] & CTAButton['system'];
+---
+
+<div
+  class:list={['w-full', isFullHeight ? 'h-full' : '']}
+  data-kontent-element-codename="media__desktop_image"
+  {...rest}
+>
+  <div class:list={['relative w-full', isFullHeight ? 'h-full' : '']}>
+    {
+      videoExists && !!videoUrl ? (
+        openVideoInLightbox ? (
+          <div class="relative h-full w-full">
+            {/* overlay image  */}
+            {imageExists && (
+              <BaseImageRenderer {...{ ...image }} class:list={[imageClasses, 'h-full w-full object-cover']} />
+            )}
+
+            {/* overlay  */}
+            <div class="absolute inset-0 z-10 bg-black/40" />
+
+            {/* button  */}
+
+            <div class="absolute inset-0 z-20 flex h-full w-full items-center justify-center">
+              <BaseButton
+                isVideoButton={true}
+                cta={watchVideoCta}
+                data-video-url={videoUrl}
+                x-data
+                x-on:click={`$dispatch('open-lightbox-with-cta', {videoUrl: '${videoUrl}'})`}
+                class="max-w-fit"
+              />
+            </div>
+          </div>
+        ) : (
+          <div class="relative h-full w-full overflow-hidden">
+            <BaseImageRenderer
+              {...{ ...image }}
+              class:list={[imageClasses, 'js-hero-image h-full w-full object-cover']}
+            />
+
+            <BaseVideoIframe
+              videoUrl={videoUrl}
+              isSquaredVideo={false}
+              hideVideoControls={hideVideoControls}
+              autoplayVideos={autoplayVideos}
+              fallbackImageSelector="js-hero-image"
+              wrapperClass="absolute left-0 top-0 z-10 h-full w-full"
+            />
+          </div>
+        )
+      ) : (
+        <Fragment>
+          <div
+            x-data
+            x-on:click={`${openImageInLightbox && imageExists} ? $dispatch('open-lightbox-with-cta', {image: ${JSON.stringify(image)}}) : ''`}
+            class:list={['w-full', isFullHeight ? 'h-full' : '']}
+          >
+            {imageExists && (
+              <BaseImageRenderer {...{ ...image }} class:list={[imageClasses, 'h-full w-full object-cover']} />
+            )}
+          </div>
+        </Fragment>
+      )
+    }
+  </div>
+</div>

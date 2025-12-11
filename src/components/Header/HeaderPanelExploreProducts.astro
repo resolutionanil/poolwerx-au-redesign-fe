@@ -1,0 +1,219 @@
+---
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import { ensureTrailingSlash } from '~/utils/string/ensureTrailingSlash';
+import type { Link, NavbarExploreProductsHeader } from '~/models';
+
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import type { Product } from '~/models';
+
+type Props = {
+  blok: NavbarExploreProductsHeader['elements'];
+  menuLink?: string;
+};
+
+const { blok } = Astro.props;
+
+const leftColumnProductCards = returnLinkedItems(blok?.left_column_products);
+
+const rightPanelImage = blok?.right_side_image && blok?.right_side_image?.value?.[0]?.url;
+---
+
+<div class="bg-cream wrapper flex flex-col px-4">
+  <!-- left  -->
+  <div class="left-panel border-b-gold-200 space-y-6 border-b bg-transparent py-6">
+    {
+      isValueNotEmpty(blok?.left_column_title?.value) && (
+        <div>
+          <BaseHeading title={blok?.left_column_title?.value} tag="h4" spacing="none" size="md" class="text-center" />
+        </div>
+      )
+    }
+
+    {
+      leftColumnProductCards && leftColumnProductCards?.length > 0 && (
+        <div class="product-grid grid grid-cols-2 gap-4">
+          {leftColumnProductCards?.map((productCard) => {
+            const productLinkLinkedItem = productCard?.link?.linkedItems?.[0];
+
+            let productLink = '';
+            if (productLinkLinkedItem) {
+              if (productLinkLinkedItem?.system?.type === 'link') {
+                productLink = (productLinkLinkedItem as Link)?.elements?.url?.value || '';
+              } else if (productLinkLinkedItem?.system?.type === 'product') {
+                productLink = (productLinkLinkedItem as Product)?.elements?.slug?.value || '';
+              }
+            }
+
+            const productImageSrc = productCard?.image?.value?.[0]?.url;
+            const productImageAlt = productCard?.image?.value?.[0]?.description;
+
+            return (
+              <div class="flex flex-col items-center gap-4 text-center">
+                {/* image  */}
+                {isValueNotEmpty(productLink) && isValueNotEmpty(productImageSrc) && (
+                  <a href={ensureTrailingSlash(productLink || '')} target="_self" class="w-26">
+                    <BaseImageRenderer
+                      {...{
+                        src: productImageSrc,
+                        alt: productImageAlt || 'product card - image',
+                        width: 104,
+                        height: 97,
+                        widths: [104],
+                        layout: 'contained',
+                      }}
+                      class=""
+                    />
+                  </a>
+                )}
+
+                {/* texts  */}
+                <div class="space-y-2">
+                  {isValueNotEmpty(productLink) && isValueNotEmpty(productCard?.title?.value) && (
+                    <a
+                      href={ensureTrailingSlash(productLink || '')}
+                      target="_self"
+                      class="text-xl leading-[1.2] transition duration-200 hover:text-purple-500"
+                    >
+                      {productCard?.title?.value}
+                    </a>
+                  )}
+
+                  {isValueNotEmpty(productCard?.description?.value) && (
+                    <div>
+                      <CmsRichTextContentRenderer content={productCard?.description?.value} class="!text-purple" />
+                    </div>
+                  )}
+
+                  <p />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )
+    }
+  </div>
+
+  <!-- right  -->
+  <!-- <div class="hidden w-[38.89%] items-center justify-center overflow-hidden bg-transparent xl:flex xl:bg-white">
+    <BaseImageRenderer
+      {...{
+        src: rightPanelImage,
+        alt: 'menu image',
+        loading: 'lazy',
+        layout: 'contained',
+      }}
+      class="bg-red h-auto w-auto object-contain"
+    />
+  </div> -->
+
+  <div class="right-panel hidden max-h-[436px] w-[38.89%]">
+    <BaseImageRenderer
+      {...{
+        src: rightPanelImage,
+        alt: 'menu image',
+        width: 560,
+        aspectRatio: 'auto',
+        loading: 'lazy',
+        layout: 'contained',
+      }}
+      class="h-full w-auto object-contain"
+    />
+  </div>
+
+  <!-- <div class="space-y-6 bg-transparent py-6 xl:space-y-10 xl:bg-white xl:p-10 xl:pl-20">
+    {
+      isValueNotEmpty(blok?.right_column_title?.value) && (
+        <div>
+          <BaseHeading
+            title={blok?.right_column_title?.value}
+            tag="h4"
+            spacing="none"
+            size="md"
+            class="text-center xl:text-start"
+          />
+        </div>
+      )
+    }
+
+    {
+      rightColumnIconCards && rightColumnIconCards?.length > 0 && (
+        <ul class="space-y-6 xl:space-y-8">
+          {rightColumnIconCards?.map((iconCard) => {
+            const link = returnLinkedItems(iconCard?.link)?.[0];
+            return (
+              isValueNotEmpty(link?.url?.value) && (
+                <li class="flex gap-4">
+                  {/* icon  */}
+                  {isValueNotEmpty(iconCard?.icon?.value?.[0]?.url) && (
+                    <div class="w-9">
+                      <BaseImageRenderer
+                        {...{
+                          src: iconCard?.icon?.value?.[0]?.url,
+                          alt: iconCard?.icon?.value?.[0]?.description || 'icon card - icon',
+                          width: 35,
+                          height: 32,
+                          widths: [35],
+                          layout: 'contained',
+                        }}
+                        class=""
+                      />
+                    </div>
+                  )}
+
+                  {/* texts  */}
+                  <div>
+                    {isValueNotEmpty(iconCard?.title?.value) && (
+                      <a
+                        href={ensureTrailingSlash(link?.url?.value || '')}
+                        class="text-lg leading-[1.2] font-normal transition duration-200 hover:text-purple-500 xl:text-xl"
+                      >
+                        {iconCard?.title?.value}
+                      </a>
+                    )}
+
+                    {isValueNotEmpty(iconCard?.subtitle?.value) && (
+                      <p class="text-typo-body text-base leading-[1.2] font-light">{iconCard?.subtitle?.value}</p>
+                    )}
+                  </div>
+                </li>
+              )
+            );
+          })}
+        </ul>
+      )
+    }
+  </div> -->
+</div>
+
+<style>
+  @media screen and (min-width: 1170px) {
+    .wrapper {
+      flex-direction: row;
+      background-color: transparent;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .left-panel {
+      flex: 1 1 0%;
+      border-bottom-width: 0;
+      background-color: #f2f1e1;
+      padding: 2.5rem 4rem;
+    }
+    .product-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+    .right-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: white;
+    }
+  }
+</style>

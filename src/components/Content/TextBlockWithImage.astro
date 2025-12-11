@@ -1,0 +1,35 @@
+---
+import Media from '~/components/Media/Media.astro';
+import TextBlock from '~/components/Content/TextBlock.astro';
+import type { ContentBlockWithImageText } from '~/models';
+
+type Props = { blok: ContentBlockWithImageText['elements'] & ContentBlockWithImageText['system'] };
+
+const { blok } = Astro.props;
+
+const image_alignment = { value: blok.image_position?.value?.[0]?.codename || 'right' };
+---
+
+<div class={`grid grid-cols-1 gap-y-16 md:gap-x-8 md:grid-cols-12`}>
+  {
+    blok && (
+      <div
+        class={`md:col-span-6 md:flex md:flex-wrap md:items-center ${image_alignment.value === 'right' ? 'md:order-last md:col-start-7' : ''}`}
+      >
+        <div class="w-full overflow-hidden rounded-lg">
+          <Media customAspectRatio={'1/1'} blok={blok} customLayout={'cover'} />
+        </div>
+      </div>
+    )
+  }
+
+  {
+    blok && (
+      <div
+        class={`md:col-span-5 md:flex md:flex-wrap md:items-center ${image_alignment.value === 'right' ? 'md:order-first md:col-start-1' : 'md:col-start-8'} `}
+      >
+        <TextBlock blok={blok} />
+      </div>
+    )
+  }
+</div>

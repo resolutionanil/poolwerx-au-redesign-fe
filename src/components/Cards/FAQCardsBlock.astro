@@ -1,0 +1,71 @@
+---
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+import FAQCard from './FAQCard.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+
+import type { FAQBlock } from '~/models';
+
+type Props = {
+  blok: FAQBlock['elements'] & FAQBlock['system'];
+  class?: string;
+};
+
+const { blok } = Astro.props;
+
+const faqList = returnLinkedItems(blok?.faq_list);
+
+function parseRichTextForSchema(html: string) {
+  if (!html || typeof html !== 'string') {
+    return '';
+  }
+  const withNewlines = html.replace(/<\/p>/g, '\n').replace(/<br\s*\/?>/g, '\n');
+  const plainText = withNewlines.replace(/<[^>]+>/g, '');
+  return plainText.trim();
+}
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity:
+    faqList?.map((faqItem: any) => ({
+      '@type': 'Question',
+      name: faqItem.title.value,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: parseRichTextForSchema(faqItem.content.value),
+      },
+    })) || [],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+<div class="space-y-6">
+  {
+    isValueNotEmpty(blok?.title?.value) && (
+      <div>
+        <BaseHeading
+          tag="h3"
+          title={blok?.title?.value}
+          size="xl"
+          spacing="none"
+          data-kontent-element-codename="title"
+        />
+      </div>
+    )
+  }
+
+  {
+    isValueNotEmpty(faqList) && (
+      <div class="space-y-6" data-kontent-element-codename="faq_list">
+        {faqList?.map((faqItem) => (
+          <div data-kontent-item-id={faqItem.id}>
+            <FAQCard blok={faqItem} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</div>

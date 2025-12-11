@@ -1,0 +1,29 @@
+---
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import StaggeredCard from '~/components/Cards/StaggeredCard.astro';
+import HeadingTextBlock from '~/components/Content/HeadingTextBlock.astro';
+import type { ContentBlockWithStaggeredCards } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isHeadingNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = ContentBlockWithStaggeredCards['elements'] & ContentBlockWithStaggeredCards['system'];
+
+const blok: Props = Astro.props;
+
+const cards = returnLinkedItems(blok?.cards);
+
+const isHeadingBlockExists = isHeadingNotEmpty(blok);
+---
+
+<BaseSectionWrapper blok={blok}>
+  {isHeadingBlockExists && <HeadingTextBlock blok={blok} />}
+  {
+    cards && blok?.cards?.linkedItems?.length > 0 && (
+      <div class="grid grid-cols-1 gap-y-16 md:gap-y-8">
+        {cards.map((card, index) => (
+          <StaggeredCard key={index} card={card} data-kontent-item-id={card.id} />
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

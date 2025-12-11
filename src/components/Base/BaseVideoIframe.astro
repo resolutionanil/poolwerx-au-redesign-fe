@@ -1,0 +1,63 @@
+---
+import { extractVideoUrl } from '~/utils/string/videoUrlMatcher';
+
+import { type VideoParams } from '~/utils/string/videoUrlMatcher';
+
+type Props = {
+  videoUrl: string;
+  videoClass?: string;
+  wrapperClass?: string;
+  scale?: number;
+  isSquaredVideo?: boolean;
+  fallbackImageSelector?: string;
+  hideVideoControls?: boolean;
+  autoplayVideos?: boolean;
+};
+
+const {
+  videoUrl,
+  videoClass,
+  wrapperClass,
+  scale = 1,
+  isSquaredVideo,
+  fallbackImageSelector = 'js-feature-image',
+  hideVideoControls,
+  autoplayVideos,
+} = Astro.props;
+
+let allowElements =
+  'accelerometer; fullscreen; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+
+const videoParams: VideoParams = {};
+
+if (autoplayVideos) {
+  videoParams.autoplay = '1';
+}
+
+if (hideVideoControls) {
+  videoParams.controls = '0';
+}
+
+const src = extractVideoUrl(videoUrl, videoParams);
+
+let aspectRatio = '1/1';
+
+if (isSquaredVideo) {
+  aspectRatio = '1/1';
+}
+---
+
+<div
+  x-title="VideoIframe"
+  x-data={`videoIframe({aspectRatio: '${aspectRatio}', src: '${src}', imageSelector: '.${fallbackImageSelector}'})`}
+  class:list={['js-iframe-video-wrapper', wrapperClass]}
+>
+  <iframe
+    x-ref="videoIframe"
+    title="Video Player"
+    class:list={['js-iframe-video absolute top-0 left-0 hidden h-full w-full object-cover object-center', videoClass]}
+    style={`transform: scale(${scale})`}
+    allow={allowElements}
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen></iframe>
+</div>

@@ -1,0 +1,102 @@
+---
+import IconTestimonialComma from '~/components/Icons/IconTestimonialComma.astro';
+import IconStar from '~/components/Icons/IconStar.astro';
+
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+
+import type { FullWidthTestimonialCard } from '~/models';
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = {
+  blok: FullWidthTestimonialCard['elements'] & FullWidthTestimonialCard['system'];
+};
+const { blok } = Astro.props;
+
+const rating = blok?.rating?.value && blok?.rating?.value > 0 && blok?.rating?.value <= 5 ? blok?.rating?.value : 0;
+---
+
+<div class="grid grid-cols-1 gap-8 md:grid-cols-12">
+  <div class="md:col-span-6 md:col-start-1">
+    {
+      isKeyNotEmpty(blok, 'image') &&
+        isKeyNotEmpty(blok?.image, 'value') &&
+        isValueNotEmpty(blok?.image?.value[0]?.url) && (
+          <BaseImageRenderer
+            {...{
+              src: blok?.image?.value[0]?.url,
+              alt: blok?.image?.value[0]?.description || '',
+              width: 592,
+              height: 521,
+              widths: [592],
+              aspectRatio: '1',
+              layout: 'contained',
+            }}
+            class="w-full rounded-lg"
+            data-kontent-element-codename="image"
+          />
+        )
+    }
+  </div>
+
+  <div class="flex flex-col items-center justify-center gap-y-8 text-center md:col-span-6 md:col-start-7">
+    <span>
+      <IconTestimonialComma width={88} height={72} class="h-12 w-[59px] md:h-18 md:w-[88px]" />
+    </span>
+
+    {
+      isKeyNotEmpty(blok, 'heading') &&
+        isKeyNotEmpty(blok?.heading, 'value') &&
+        isValueNotEmpty(blok?.heading?.value) && (
+          <BaseHeading
+            tag="h3"
+            size="xl"
+            spacing="none"
+            title={blok?.heading?.value}
+            data-kontent-element-codename="heading"
+          />
+        )
+    }
+
+    {
+      isKeyNotEmpty(blok, 'content') &&
+        isKeyNotEmpty(blok?.content, 'value') &&
+        isValueNotEmpty(blok?.content?.value) && (
+          <CmsRichTextContentRenderer
+            content={blok.content.value}
+            data-kontent-element-codename="content"
+            class="!text-purple text-xl font-normal md:text-2xl"
+            data-kontent-element-codename="content"
+          />
+        )
+    }
+
+    <div class="space-y-2" data-kontent-element-codename="rating">
+      <div class="text-gold flex items-center justify-center gap-1">
+        {
+          Array(rating)
+            ?.fill(1)
+            ?.map(() => <IconStar isFilled={true} width={24} height={24} />)
+        }
+        {
+          Array(5 - rating)
+            ?.fill(1)
+            ?.map(() => <IconStar width={24} height={24} />)
+        }
+      </div>
+
+      {
+        isKeyNotEmpty(blok, 'rating_sub_text') &&
+          isKeyNotEmpty(blok?.rating_sub_text, 'value') &&
+          isValueNotEmpty(blok?.rating_sub_text?.value) && (
+            <CmsRichTextContentRenderer
+              content={blok.rating_sub_text.value}
+              class="text-sm font-light"
+              data-kontent-element-codename="rating_sub_text"
+            />
+          )
+      }
+    </div>
+  </div>
+</div>

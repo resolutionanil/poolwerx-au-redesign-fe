@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+@import './font.css';
+
+@import './variables/theme.css';
+@import './variables/base.css';
+@import './variables/components.css';
+@import './variables/utitlities.css';
+
+@plugin 'tailwind-scrollbar';
+
+body {
+  @apply min-w-[320px] font-sans text-base leading-normal;
+}
+
+[x-cloak=''] {
+  display: none;
+}
+
+.o-container,
+.o-container--sm,
+.o-container--lg,
+.o-container--fluid {
+  @apply mx-auto px-4;
+
+  .o-container {
+    @apply px-0;
+  }
+}
+
+.o-container {
+  @apply max-w-[1248px];
+}
+
+.o-container--sm {
+  @apply max-w-[728px];
+}
+
+.o-container-lg {
+  @apply max-w-[832px];
+}
+
+.header .c-cms-content a {
+  @apply text-purple text-base font-normal underline hover:text-purple-500 hover:no-underline;
+}
+
+.mb-4-override p {
+  @apply !mb-4;
+}
+
+.social-share-gradient {
+  background: linear-gradient(
+    180deg,
+    var(--text-text-brand, #712380) 0%,
+    var(--surface-surface-secondary-dark, #44154c) 100%
+  );
+}
+
+.ps-widget.ps-enabled .ps-button-label {
+  display: none;
+}
+
+/* fix to not let the ps script override cta styles,which was causing border to appear on cta's */
+[class*='ps-'][class*='ps-widget']:not([ps-sku]),
+[class*='ps-'][class*='ps-widget']:not([data-ps-sku]) {
+  border: none !important;
+}

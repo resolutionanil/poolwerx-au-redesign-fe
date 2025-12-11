@@ -1,0 +1,92 @@
+---
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import IconDropDown from '../Icons/IconDropDown.astro';
+import BaseHeading from '../Base/BaseHeading.astro';
+import DirectionsForUseBlock from '../Information/ProductInformation/DirectionsForUseBlock.astro';
+import IngredientsProofPoint from '../ProofPoints/IngredientsProofPoint.astro';
+import type {
+  ProductAccordionContent,
+  ProductAccordionDirectionsForUse,
+  ProductAccordionSingle,
+  ProductProofPoints,
+} from '~/models';
+
+type Props = {
+  accordionInfo: ProductAccordionSingle['elements'] & ProductAccordionSingle['system'];
+  accordionTitle: string;
+  class?: string;
+};
+
+const { accordionInfo, accordionTitle, class: className = '' } = Astro.props;
+// console.log('🧑‍💻 accordionInfo👉', accordionInfo.content_items.linkedItems[1], '👈 🛑');
+
+// const showTableBackground = accordionInfo.content_items.linkedItems.map((elem) => {
+//     elem.system.type === 'product_accordion_content' && (
+//       return
+//     )
+// });
+
+const accordionContents = returnLinkedItems(accordionInfo?.content_items);
+---
+
+<div x-data="accordion({ open: false })">
+  <div class:list={['border-gold-200 w-full border-b', className]}>
+    <div @click="toggle" class="text-typo-heading flex cursor-pointer items-center justify-between py-6">
+      {
+        isValueNotEmpty(accordionTitle) && (
+          <BaseHeading size="lg" tag="h3" spacing="none" class="last:mb-0" title={accordionTitle} />
+        )
+      }
+
+      <div :class="{'rotate-180 ': open}" class="text-typo-heading cursor-pointer transition-transform duration-300">
+        <IconDropDown />
+      </div>
+    </div>
+    {
+      (
+        <div x-show="open" x-collapse style="display: none;">
+          <div class="pb-6">
+            {accordionContents?.map((acc) => {
+              const isProductInformationTable = acc?.is_product_information_table?.value?.[0]?.codename === 'yes';
+              const productInformationTableClass = isProductInformationTable ? 'c-product-information-table' : '';
+              return (
+                <>
+                  {acc.type === 'product_accordion___directions_for_use' && (
+                    <div class="" data-kontent-item-id={acc?.id}>
+                      <DirectionsForUseBlock
+                        blok={
+                          acc as ProductAccordionDirectionsForUse['elements'] &
+                            ProductAccordionDirectionsForUse['system']
+                        }
+                      />
+                    </div>
+                  )}
+                  {acc.type === 'product_accordion_content' && (
+                    <CmsRichTextContentRenderer
+                      content={
+                        (acc as ProductAccordionContent['elements'] & ProductAccordionContent['system'])?.content?.value
+                      }
+                      class:list={[`product-table-content`, productInformationTableClass]}
+                      data-kontent-item-id={acc.id}
+                      data-kontent-element-codename="content"
+                    />
+                  )}
+                  {acc.type === 'product_proof_points' && (
+                    <div data-kontent-item-id={acc?.id}>
+                      <IngredientsProofPoint
+                        blok={acc as ProductProofPoints['elements'] & ProductProofPoints['system']}
+                      />
+                    </div>
+                  )}
+                </>
+              );
+            })}
+          </div>
+        </div>
+      )
+    }
+  </div>
+</div>

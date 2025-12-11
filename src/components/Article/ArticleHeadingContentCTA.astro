@@ -1,0 +1,59 @@
+---
+// import BaseHeading from "../Base/BaseHeading.astro";
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import BaseButton from '../Base/BaseButton.astro';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+const blok = Astro.props;
+
+const doesHeadingExists = blok.title ? isKeyNotEmpty(blok.title, 'value') : '';
+
+const shouldUseSmallerTitle =
+  blok?.is_title_small &&
+  isKeyNotEmpty(blok.is_title_small, 'value') &&
+  blok?.is_title_small?.value?.[0]?.codename === 'yes';
+
+const titleSize = shouldUseSmallerTitle ? 'lg' : 'xl';
+
+const ctas = returnLinkedItems(blok.cta);
+---
+
+<BaseSectionWrapper blok={blok} removeSpacing={true}>
+  {
+    doesHeadingExists && (
+      <BaseHeading
+        tag={'h2'}
+        size={titleSize}
+        spacing={'lg'}
+        title={blok.title.value}
+        data-kontent-element-codename="title"
+      />
+    )
+  }
+
+  {
+    isValueNotEmpty('blok.content.value') && (
+      <CmsRichTextContentRenderer
+        class="c-cms-article"
+        content={blok.content.value}
+        data-kontent-element-codename="content"
+      />
+    )
+  }
+
+  {
+    ctas && ctas.length > 0 && (
+      <div
+        data-kontent-element-codename="cta"
+        class:list={['flex w-full flex-wrap gap-x-4 gap-y-4 pt-8 md:w-auto md:flex-row md:flex-wrap']}
+      >
+        {ctas.map((cta: any) => (
+          <BaseButton cta={cta} class="flex w-auto" data-kontent-item-id={cta.id} />
+        ))}
+      </div>
+    )
+  }
+</BaseSectionWrapper>

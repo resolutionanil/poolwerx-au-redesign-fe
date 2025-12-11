@@ -1,0 +1,67 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+import IconDropDown from '~/components/Icons/IconDropDown.astro';
+
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import CmsRichTextContentRenderer from '~/components//Content/CmsRichTextContentRenderer.astro';
+import type { AccordionSingle } from '~/models';
+
+type Props = {
+  blok: AccordionSingle['elements'] & AccordionSingle['system'];
+  class?: string;
+};
+
+const { blok, class: className = '' } = Astro.props;
+---
+
+<div x-data="accordion" class:list={['bg-card-background card-theme rounded-lg px-4 py-6 md:p-10', className]}>
+  {
+    isKeyNotEmpty(blok, 'title') && isValueNotEmpty(blok?.title?.value) && (
+      <>
+        <div class="flex flex-col items-center md:flex-row md:items-center md:justify-between">
+          <BaseHeading
+            size="lg"
+            tag="h4"
+            class="font-normal"
+            title={blok.title?.value}
+            spacing="none"
+            class="w-full md:w-auto md:flex-1 md:pr-8"
+          />
+
+          {isKeyNotEmpty(blok, 'content') && isValueNotEmpty(blok?.content?.value) && (
+            <div x-cloak class="relative w-full md:hidden" x-collapse x-show="open">
+              <CmsRichTextContentRenderer content={blok?.content?.value} class="mt-4 text-left" />
+            </div>
+          )}
+
+          <div class="mt-8 flex md:mt-0">
+            <button
+              x-on:click="toggle"
+              type="button"
+              class="text-typo-heading relative flex cursor-pointer items-center gap-x-2 text-base font-normal transition duration-300"
+            >
+              <span>
+                <span x-show="!open">View</span>{' '}
+                <span x-show="open" style="display: none;">
+                  Hide
+                </span>{' '}
+                answer
+              </span>
+
+              <span x-bind:class="open ? 'rotate-180':''" class="transition duration-300">
+                <IconDropDown />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {isKeyNotEmpty(blok, 'content') && isValueNotEmpty(blok?.content?.value) && (
+          <div x-cloak class="relative hidden md:block" x-collapse x-show="open">
+            <CmsRichTextContentRenderer content={blok?.content?.value} class="pt-4" />
+          </div>
+        )}
+      </>
+    )
+  }
+</div>

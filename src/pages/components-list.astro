@@ -1,0 +1,1617 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import TestimonialTwoColumnCarouselBlock from '~/components/Carousels/TestimonialTwoColumnCarouselBlock.astro';
+import ContentBlockWithIrregularCardsCarouselBlock from '~/components/Carousels/ContentBlockWithIrregularCardsCarouselBlock.astro';
+import ProductListing from '~/sections/Product/ProductListing.astro';
+import ContentBlockWithLinkCards from '~/components/Carousels/ContentBlockWithLinkCards.astro';
+import FAQ from '~/sections/FAQ/FAQ.astro';
+import ContentBlockWithVideo from '~/sections/Contents/ContentBlockWithVideo.astro';
+import ProductInformation from '~/components/Information/ProductInformation.astro';
+import ContentBlockWithTextAndBackgroundImage from '~/sections/Contents/ContentBlockWithTextAndBackgroundImage.astro';
+import HeroProduct from '~/sections/Hero/HeroProduct.astro';
+import NoticeBlock from '~/components/Notice/NoticeBlock.astro';
+import QuoteBlock from '~/components/Content/QuoteBlock.astro';
+
+const LinkCardContentBlockConfig = {
+  item: {
+    system: {
+      id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+      name: 'Homepage Hero',
+      codename: 'homepage_hero',
+      language: 'en-au',
+      type: 'hero_tier_1',
+      collection: 'imf',
+      sitemap_locations: [],
+      last_modified: '2025-05-14T07:12:30.9572447Z',
+      workflow: 'default',
+      workflow_step: 'draft',
+    },
+    elements: {
+      text_blocks: {
+        type: 'modular_content',
+        value: [
+          {
+            system: {
+              id: '12345abc-6789-def0-12345-56789abcdef0',
+              name: 'textblock_component',
+              codename: 'textblock_component',
+              language: 'en-au',
+              type: 'two_column_text_block',
+              collection: 'content_site',
+              sitemap_locations: [],
+              last_modified: '2025-05-06T10:00:00Z',
+              workflow: 'default',
+              workflow_step: 'published',
+            },
+            elements: {
+              text_alignment: {
+                type: 'text',
+                value: 'center',
+              },
+              caption: {
+                type: 'text',
+                value: 'Caption if needed',
+              },
+              title: {
+                type: 'text',
+                value: 'Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae',
+              },
+              content: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.',
+              },
+              sub_content: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+              },
+              ctas: {
+                type: 'modular_content',
+                value: [
+                  {
+                    name: {
+                      type: 'text',
+                      name: 'name',
+                      value: 'Button if required',
+                    },
+                    color: {
+                      type: 'multiple_choice',
+                      name: 'name',
+                      value: 'primaryGold',
+                    },
+                    size: {
+                      type: 'multiple_choice',
+                      name: 'size',
+                      value: 'large',
+                    },
+                    open_in_new_tab: {
+                      type: 'boolean',
+                      name: 'size',
+                      value: false,
+                    },
+                    url: {
+                      type: 'url_slug',
+                      name: 'url',
+                      value: '#',
+                    },
+                    has_arrow: {
+                      type: 'boolean',
+                      name: 'Show arrows',
+                      value: true,
+                    },
+                    has_icon: {
+                      type: 'asset',
+                      name: 'CTA Icon',
+                      value: [{}],
+                    },
+                  },
+                  {
+                    name: {
+                      type: 'text',
+                      name: 'name',
+                      value: 'Button if required',
+                    },
+                    color: {
+                      type: 'multiple_choice',
+                      name: 'name',
+                      value: 'primaryPurple',
+                    },
+                    size: {
+                      type: 'multiple_choice',
+                      name: 'size',
+                      value: 'large',
+                    },
+                    open_in_new_tab: {
+                      type: 'boolean',
+                      name: 'size',
+                      value: false,
+                    },
+                    url: {
+                      type: 'url_slug',
+                      name: 'url',
+                      value: '#',
+                    },
+                    has_arrow: {
+                      type: 'boolean',
+                      name: 'Show arrows',
+                      value: true,
+                    },
+                    has_icon: {
+                      type: 'asset',
+                      name: 'CTA Icon',
+                      value: [{}],
+                    },
+                  },
+                  {
+                    name: {
+                      type: 'text',
+                      name: 'name',
+                      value: 'Button if required',
+                    },
+                    color: {
+                      type: 'multiple_choice',
+                      name: 'name',
+                      value: 'tertiary',
+                    },
+                    size: {
+                      type: 'multiple_choice',
+                      name: 'size',
+                      value: 'large',
+                    },
+                    open_in_new_tab: {
+                      type: 'boolean',
+                      name: 'size',
+                      value: false,
+                    },
+                    url: {
+                      type: 'url_slug',
+                      name: 'url',
+                      value: '#',
+                    },
+                    has_arrow: {
+                      type: 'boolean',
+                      name: 'Show arrows',
+                      value: true,
+                    },
+                    has_icon: {
+                      type: 'asset',
+                      name: 'CTA Icon',
+                      value: [{}],
+                    },
+                  },
+                ],
+              },
+              lists: {
+                type: 'modular_content',
+                value: [],
+              },
+              more_information: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+              },
+            },
+          },
+        ],
+      },
+      image: {
+        type: 'asset',
+        name: 'Image',
+        value: [
+          {
+            name: 'TrueA2.png',
+            description: 'Indicates our milk is sourced only from cows producing the A2 beta-casein protein—no A1.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/Truea2Logo.png',
+            width: 64,
+            height: 104,
+            renditions: {},
+          },
+          {
+            name: 'Oritain brand logo',
+            description:
+              'Independent verification of origin and authenticity—so you can trace our products back to the exact farms we source from.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/OritainLogo.png',
+            width: 168,
+            height: 88,
+            renditions: {},
+          },
+          {
+            name: 'AnimalWelfare brand logo',
+            description:
+              'Our cows are cared for under top-tier welfare practices, roaming in lush pastures without artificial growth hormones.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/AnimalWelfareLogo.png',
+            width: 96,
+            height: 96,
+            renditions: {},
+          },
+          {
+            name: 'Newzealand.com logo',
+            description:
+              'Official mark from the New Zealand Government, confirming genuine NZ origin and premium standards.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/NewzealandLogo.png',
+            width: 160,
+            height: 52,
+            renditions: {},
+          },
+        ],
+      },
+      label: {
+        type: 'text',
+        name: 'Label',
+        value: '',
+      },
+      title: {
+        type: 'rich_text',
+        name: 'Title',
+        images: {},
+        links: {},
+        modular_content: [],
+        value: '',
+      },
+      rich_text: {
+        type: 'rich_text',
+        name: 'Description',
+        images: {},
+        links: {},
+        modular_content: [],
+        value: '',
+      },
+      cta_links: {
+        type: 'modular_content',
+        name: 'CTA Links',
+        value: [],
+      },
+      noOfColumns: {
+        type: 'multiple_choice',
+        name: 'No of Columns',
+        value: 3,
+      },
+      carouselItems: [
+        {
+          title: 'Lorem ipsum dolor sit',
+          description:
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore etrem',
+          imageSrc: 'https://a-ap.storyblok.com/f/3000738/1080x1080/ec72a044e2/home_what-we-do-small.jpg',
+          imageAlt: 'Description 1',
+        },
+        {
+          title: 'Lorem ipsum dolor sit',
+          description:
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore etrem',
+          imageSrc: 'https://a-ap.storyblok.com/f/3000738/1080x1080/ec72a044e2/home_what-we-do-small.jpg',
+          imageAlt: 'Description 2',
+        },
+        {
+          title: 'Lorem ipsum dolor sit',
+          description:
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore etrem',
+          imageSrc: 'https://a-ap.storyblok.com/f/3000738/1080x1080/ec72a044e2/home_what-we-do-small.jpg',
+          imageAlt: 'Description 3',
+        },
+      ],
+      section_options__spacing_top: {
+        type: 'multiple_choice',
+        name: 'Top Spacing',
+        value: [
+          {
+            name: 'Compact / 64px',
+            codename: 'comp',
+          },
+        ],
+      },
+      section_options__spacing_bottom: {
+        type: 'multiple_choice',
+        name: 'Bottom Spacing',
+        value: [
+          {
+            name: 'Compact / 64px',
+            codename: 'comp',
+          },
+        ],
+      },
+      section_options__background_color: {
+        type: 'multiple_choice',
+        name: 'Background Color',
+        value: [
+          {
+            name: 'Purple',
+            codename: 'purple',
+          },
+        ],
+      },
+      section_options__background_gradient: {
+        type: 'multiple_choice',
+        name: 'Background Gradient Start',
+        value: [
+          {
+            name: 'From Top',
+            codename: 'from_top',
+          },
+        ],
+      },
+      section_options__background_image: {
+        type: 'asset',
+        name: 'Background Image',
+        value: [],
+      },
+      section_options__container: {
+        type: 'multiple_choice',
+        name: 'Container Size',
+        value: [
+          {
+            name: 'Default',
+            codename: 'none',
+          },
+        ],
+      },
+      section_options__enable_background_drops: {
+        type: 'multiple_choice',
+        name: 'Enable Background Drops',
+        value: [
+          {
+            name: 'Yes',
+            codename: 'true',
+          },
+        ],
+      },
+    },
+  },
+  modular_content: {},
+};
+
+const ProductListingConfig = {
+  item: {
+    system: {
+      id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+      name: 'Homepage Hero',
+      codename: 'homepage_hero',
+      language: 'en-au',
+      type: 'hero_tier_1',
+      collection: 'imf',
+      sitemap_locations: [],
+      last_modified: '2025-05-14T07:12:30.9572447Z',
+      workflow: 'default',
+      workflow_step: 'draft',
+    },
+    elements: {
+      text_blocks: {
+        type: 'modular_content',
+        value: [
+          {
+            system: {
+              id: '12345abc-6789-def0-12345-56789abcdef0',
+              name: 'textblock_component',
+              codename: 'textblock_component',
+              language: 'en-au',
+              type: 'two_column_text_block',
+              collection: 'content_site',
+              sitemap_locations: [],
+              last_modified: '2025-05-06T10:00:00Z',
+              workflow: 'default',
+              workflow_step: 'published',
+            },
+            elements: {
+              text_alignment: {
+                type: 'text',
+                value: 'center',
+              },
+              caption: {
+                type: 'text',
+                value: 'Caption if needed',
+              },
+              title: {
+                type: 'text',
+                value: 'Our Product Ranges',
+              },
+              content: {
+                type: 'rich_text',
+                value: '<p>Nutrition tailored for every stage, made with a2 Milk',
+              },
+              sub_content: {
+                type: 'rich_text',
+                value:
+                  '<p>We source from cows that naturally produce only the A2 beta-casein protein—often gentler on tummies than ordinary milk.</p>',
+              },
+              ctas: {
+                type: 'modular_content',
+                value: [
+                  {
+                    name: {
+                      type: 'text',
+                      name: 'name',
+                      value: 'Button if required',
+                    },
+                    color: {
+                      type: 'multiple_choice',
+                      name: 'name',
+                      value: 'primaryGold',
+                    },
+                    size: {
+                      type: 'multiple_choice',
+                      name: 'size',
+                      value: 'large',
+                    },
+                    open_in_new_tab: {
+                      type: 'boolean',
+                      name: 'size',
+                      value: false,
+                    },
+                    url: {
+                      type: 'url_slug',
+                      name: 'url',
+                      value: '#',
+                    },
+                    has_arrow: {
+                      type: 'boolean',
+                      name: 'Show arrows',
+                      value: true,
+                    },
+                    has_icon: {
+                      type: 'asset',
+                      name: 'CTA Icon',
+                      value: [{}],
+                    },
+                  },
+                  {
+                    name: {
+                      type: 'text',
+                      name: 'name',
+                      value: 'Button f required',
+                    },
+                    color: {
+                      type: 'multiple_choice',
+                      name: 'name',
+                      value: 'secondaryDark',
+                    },
+                    size: {
+                      type: 'multiple_choice',
+                      name: 'size',
+                      value: 'large',
+                    },
+                    open_in_new_tab: {
+                      type: 'boolean',
+                      name: 'size',
+                      value: false,
+                    },
+                    url: {
+                      type: 'url_slug',
+                      name: 'url',
+                      value: '#',
+                    },
+                    has_arrow: {
+                      type: 'boolean',
+                      name: 'Show arrows',
+                      value: true,
+                    },
+                    has_icon: {
+                      type: 'asset',
+                      name: 'CTA Icon',
+                      value: [{}],
+                    },
+                  },
+                  {
+                    name: {
+                      type: 'text',
+                      name: 'name',
+                      value: 'Button f required',
+                    },
+                    color: {
+                      type: 'multiple_choice',
+                      name: 'name',
+                      value: 'tertiaryDark',
+                    },
+                    size: {
+                      type: 'multiple_choice',
+                      name: 'size',
+                      value: 'large',
+                    },
+                    open_in_new_tab: {
+                      type: 'boolean',
+                      name: 'size',
+                      value: false,
+                    },
+                    url: {
+                      type: 'url_slug',
+                      name: 'url',
+                      value: '#',
+                    },
+                    has_arrow: {
+                      type: 'boolean',
+                      name: 'Show arrows',
+                      value: true,
+                    },
+                    has_icon: {
+                      type: 'asset',
+                      name: 'CTA Icon',
+                      value: [{}],
+                    },
+                  },
+                ],
+              },
+              lists: {
+                type: 'modular_content',
+                value: [],
+              },
+              more_information: {},
+            },
+          },
+        ],
+      },
+      image: {
+        type: 'asset',
+        name: 'Image',
+        value: [
+          {
+            name: 'TrueA2.png',
+            description: 'Indicates our milk is sourced only from cows producing the A2 beta-casein protein—no A1.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/Truea2Logo.png',
+            width: 64,
+            height: 104,
+            renditions: {},
+          },
+          {
+            name: 'Oritain brand logo',
+            description:
+              'Independent verification of origin and authenticity—so you can trace our products back to the exact farms we source from.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/OritainLogo.png',
+            width: 168,
+            height: 88,
+            renditions: {},
+          },
+          {
+            name: 'AnimalWelfare brand logo',
+            description:
+              'Our cows are cared for under top-tier welfare practices, roaming in lush pastures without artificial growth hormones.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/AnimalWelfareLogo.png',
+            width: 96,
+            height: 96,
+            renditions: {},
+          },
+          {
+            name: 'Newzealand.com logo',
+            description:
+              'Official mark from the New Zealand Government, confirming genuine NZ origin and premium standards.',
+            type: 'image/png',
+            size: 622853,
+            url: '/assets/images/illustrations/NewzealandLogo.png',
+            width: 160,
+            height: 52,
+            renditions: {},
+          },
+        ],
+      },
+      label: {
+        type: 'text',
+        name: 'Label',
+        value: '',
+      },
+      title: {
+        type: 'rich_text',
+        name: 'Title',
+        images: {},
+        links: {},
+        modular_content: [],
+        value: '',
+      },
+      rich_text: {
+        type: 'rich_text',
+        name: 'Description',
+        images: {},
+        links: {},
+        modular_content: [],
+        value: '',
+      },
+      cta_links: {
+        type: 'modular_content',
+        name: 'CTA Links',
+        value: [],
+      },
+      products: [
+        {
+          ProductTitle: 'a2 Platinum® ',
+          productDescription: '<p>Infant formula made with a2 Milk™, nutritionally tailored from birth–3 years</p>',
+          productCaption: '',
+          productImage: '/assets/images/illustrations/ProductImageWithBackground.svg',
+          ctas: [
+            {
+              cta__color: { name: 'Color', type: 'multiple_choice', value: [{ name: 'outline', codename: 'outline' }] },
+              cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+              cta__icon: { name: 'Icon', type: 'asset', value: [] },
+              cta__link: {
+                name: 'Link',
+                type: 'modular_content',
+                value: [],
+                linkedItems: [
+                  {
+                    elements: {
+                      label: { name: 'Label', type: 'text', value: 'Explore our range' },
+                      url: { name: 'URL', type: 'text', value: '/explore-our-range' },
+                    },
+                    system: {
+                      codename: 'link__explore_our_range',
+                      collection: 'imf',
+                      id: 'c7aacaf0-3f21-4422-a5b9-4045aab7d904',
+                      language: 'en-au',
+                      lastModified: '2025-05-14T08:56:57.6727918Z',
+                      name: 'Link: Explore our range',
+                      sitemapLocations: [],
+                      type: 'link',
+                      workflow: 'default',
+                      workflow_step: 'draft',
+                    },
+                  },
+                ],
+              },
+              cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+              cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [{ codename: 'true' }] },
+              cta__size: { name: 'Size', type: 'multiple_choice', value: [] },
+              cta__text: { name: 'Text', type: 'text', value: 'Explore the a2 Platinum® range' },
+            },
+          ],
+        },
+
+        {
+          ProductTitle: 'a2 Gentle Gold® ',
+          productDescription: '<p>Infant formula made with a2 Milk™ and prebiotic GOS, suitable from birth. </p>',
+          productCaption: 'Caption for Second product. At eu vitae cursus sit.',
+          productImage: '/assets/images/illustrations/ProductImageWithBackground.svg',
+          ctas: [
+            {
+              cta__color: { name: 'Color', type: 'multiple_choice', value: [{ name: 'outline', codename: 'outline' }] },
+              cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+              cta__icon: { name: 'Icon', type: 'asset', value: [] },
+              cta__link: {
+                name: 'Link',
+                type: 'modular_content',
+                value: [],
+                linkedItems: [
+                  {
+                    elements: {
+                      label: { name: 'Label', type: 'text', value: 'Explore our range' },
+                      url: { name: 'URL', type: 'text', value: '/explore-our-range' },
+                    },
+                    system: {
+                      codename: 'link__explore_our_range',
+                      collection: 'imf',
+                      id: 'c7aacaf0-3f21-4422-a5b9-4045aab7d904',
+                      language: 'en-au',
+                      lastModified: '2025-05-14T08:56:57.6727918Z',
+                      name: 'Link: Explore our range',
+                      sitemapLocations: [],
+                      type: 'link',
+                      workflow: 'default',
+                      workflow_step: 'draft',
+                    },
+                  },
+                ],
+              },
+              cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+              cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [{ codename: 'true' }] },
+              cta__size: { name: 'Size', type: 'multiple_choice', value: [] },
+              cta__text: { name: 'Text', type: 'text', value: 'Explore the a2 Platinum® range' },
+            },
+          ],
+        },
+      ],
+      section_options__spacing_top: {
+        type: 'multiple_choice',
+        name: 'Top Spacing',
+        value: [
+          {
+            name: 'Compact / 64px',
+            codename: 'comp',
+          },
+        ],
+      },
+      section_options__spacing_bottom: {
+        type: 'multiple_choice',
+        name: 'Bottom Spacing',
+        value: [
+          {
+            name: 'Compact / 64px',
+            codename: 'comp',
+          },
+        ],
+      },
+      section_options__background_color: {
+        type: 'multiple_choice',
+        name: 'Background Color',
+        value: [
+          {
+            name: 'Purple',
+            codename: 'white',
+          },
+        ],
+      },
+      section_options__background_gradient: {
+        type: 'multiple_choice',
+        name: 'Background Gradient Start',
+        value: [
+          {
+            name: 'From Top',
+            codename: 'from_top',
+          },
+        ],
+      },
+      section_options__background_image: {
+        type: 'asset',
+        name: 'Background Image',
+        value: [{}],
+      },
+      section_options__container: {
+        type: 'multiple_choice',
+        name: 'Container Size',
+        value: [
+          {
+            name: 'Default',
+            codename: 'none',
+          },
+        ],
+      },
+      section_options__enable_background_drops: {
+        type: 'multiple_choice',
+        name: 'Enable Background Drops',
+        value: [
+          {
+            name: 'Yes',
+            codename: 'true',
+          },
+        ],
+      },
+    },
+  },
+  modular_content: {},
+};
+
+const ContentBlockWithVideoConfig = {
+  item: {
+    system: {
+      id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+      name: 'Homepage Content Block with Video',
+      codename: 'homepage_content_block_with_video',
+      language: 'en-au',
+      type: 'content_block_with_video',
+      collection: 'imf',
+      sitemap_locations: [],
+      last_modified: '2025-05-14T07:12:30.9572447Z',
+      workflow: 'default',
+      workflow_step: 'draft',
+    },
+    elements: {
+      title: {
+        type: 'text',
+        name: 'Title',
+        value: 'Lorem ipsum dolor sit amet consectetur. ',
+      },
+      cta: {
+        cta__color: { name: 'Color', type: 'multiple_choice', value: [{ name: 'outline', codename: 'outline' }] },
+        cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+        cta__icon: { name: 'Icon', type: 'asset', value: [] },
+        cta__link: {
+          name: 'Link',
+          type: 'modular_content',
+          value: [],
+          linkedItems: [
+            {
+              elements: {
+                label: { name: 'Label', type: 'text', value: 'Explore our range' },
+                url: { name: 'URL', type: 'text', value: '/explore-our-range' },
+              },
+              system: {
+                codename: 'link__explore_our_range',
+                collection: 'imf',
+                id: 'c7aacaf0-3f21-4422-a5b9-4045aab7d904',
+                language: 'en-au',
+                lastModified: '2025-05-14T08:56:57.6727918Z',
+                name: 'Link: Explore our range',
+                sitemapLocations: [],
+                type: 'link',
+                workflow: 'default',
+                workflowStep: 'draft',
+              },
+            },
+          ],
+        },
+        cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+        cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [] },
+        cta__size: { name: 'Size', type: 'multiple_choice', value: [] },
+        cta__text: { name: 'Text', type: 'text', value: 'Watch Video' },
+      },
+      image: {
+        type: 'asset',
+        name: 'Image',
+        value: [
+          {
+            name: 'TrueA2.png',
+            description: 'Indicates our milk is sourced only from cows producing the A2 beta-casein protein—no A1.',
+            type: 'image/png',
+            size: 622853,
+            url: 'https://a-ap.storyblok.com/f/3000738/1080x1080/ec72a044e2/home_what-we-do-small.jpg/m/1600x1600',
+            width: 64,
+            height: 104,
+            renditions: {},
+          },
+        ],
+      },
+      video: {},
+      section_options__spacing_top: {
+        type: 'multiple_choice',
+        name: 'Top Spacing',
+        value: [
+          {
+            name: 'Default / 160px',
+            codename: 'default',
+          },
+        ],
+      },
+      section_options__spacing_bottom: {
+        type: 'multiple_choice',
+        name: 'Bottom Spacing',
+        value: [
+          {
+            name: 'Default / 160px',
+            codename: 'default',
+          },
+        ],
+      },
+      section_options__background_color: {
+        type: 'multiple_choice',
+        name: 'Background Color',
+        value: [
+          {
+            name: 'White',
+            codename: 'white',
+          },
+        ],
+      },
+      section_options__background_gradient: {
+        type: 'multiple_choice',
+        name: 'Background Gradient Start',
+        value: [
+          {
+            name: 'From Top',
+            codename: 'from_top',
+          },
+        ],
+      },
+      section_options__background_image: {
+        type: 'asset',
+        name: 'Background Image',
+        value: [{}],
+      },
+      section_options__container: {
+        type: 'multiple_choice',
+        name: 'Container Size',
+        value: [
+          {
+            name: 'Default',
+            codename: 'none',
+          },
+        ],
+      },
+      section_options__enable_background_drops: {
+        type: 'multiple_choice',
+        name: 'Enable Background Drops',
+        value: [
+          {
+            name: 'No',
+            codename: 'false',
+          },
+        ],
+      },
+    },
+  },
+};
+
+const ProductDetails = {
+  item: {
+    system: {
+      id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+      name: 'Homepage Hero',
+      codename: 'homepage_hero',
+      language: 'en-au',
+      type: 'hero_tier_1',
+      collection: 'imf',
+      sitemap_locations: [],
+      last_modified: '2025-05-14T07:12:30.9572447Z',
+      workflow: 'default',
+      workflow_step: 'draft',
+    },
+    elements: {
+      title: {
+        type: 'text',
+        value: 'Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae',
+      },
+      product_information: [
+        {
+          title: {
+            type: 'text',
+            value: 'Lorem ipsum dolor sit amet consectetur.',
+          },
+          show_tooltip: {
+            type: 'boolean',
+            value: false,
+          },
+          content: {
+            type: 'rich_text',
+            value:
+              '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+          },
+        },
+        {
+          title: {
+            type: 'text',
+            value: 'Lorem ipsum dolor sit amet consectetur.',
+          },
+          show_tooltip: {
+            type: 'boolean',
+            value: false,
+          },
+          content: {
+            type: 'rich_text',
+            value:
+              '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+          },
+        },
+        {
+          title: {
+            type: 'text',
+            value: 'Lorem ipsum dolor sit amet consectetur.',
+          },
+          show_tooltip: {
+            type: 'boolean',
+            value: false,
+          },
+          content: {
+            type: 'rich_text',
+            value:
+              '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+          },
+        },
+        {
+          title: {
+            type: 'text',
+            value: 'Lorem ipsum dolor sit amet consectetur.',
+          },
+          show_tooltip: {
+            type: 'boolean',
+            value: false,
+          },
+          content: {
+            type: 'rich_text',
+            value:
+              '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+          },
+        },
+      ],
+      section_options__spacing_top: {
+        type: 'multiple_choice',
+        name: 'Top Spacing',
+        value: [{}],
+      },
+      section_options__spacing_bottom: {
+        type: 'multiple_choice',
+        name: 'Bottom Spacing',
+        value: [{}],
+      },
+      section_options__background_color: {
+        type: 'multiple_choice',
+        name: 'Background Color',
+        value: [
+          {
+            name: 'White',
+            codename: 'white',
+          },
+        ],
+      },
+      section_options__background_gradient: {
+        type: 'multiple_choice',
+        name: 'Background Gradient Start',
+        value: [{}],
+      },
+      section_options__background_image: {
+        type: 'asset',
+        name: 'Background Image',
+        value: [{}],
+      },
+      section_options__container: {
+        type: 'multiple_choice',
+        name: 'Container Size',
+        value: [
+          {
+            name: 'Default',
+            codename: 'none',
+          },
+        ],
+      },
+      section_options__enable_background_drops: {
+        type: 'multiple_choice',
+        name: 'Enable Background Drops',
+        value: [
+          {
+            name: 'Yes',
+            codename: 'true',
+          },
+        ],
+      },
+    },
+  },
+  modular_content: {},
+};
+
+const ContentBlockWithTextAndBackgroundImageConfig = {
+  item: {
+    system: {
+      id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+      name: 'Homepage ContentBlockWithTextAndBackgroundImageConfig',
+      codename: 'homepage_contentblockwithtextandbackgroundimageconfig',
+      language: 'en-au',
+      type: 'contentblockwithtextandbackgroundimageconfig',
+      collection: 'imf',
+      sitemap_locations: [],
+      last_modified: '2025-05-14T07:12:30.9572447Z',
+      workflow: 'default',
+      workflow_step: 'draft',
+    },
+    elements: {
+      textblock: {
+        type: 'modular_content',
+        linkedItems: [
+          {
+            system: {
+              id: '12345abc-6789-def0-12345-56789abcdef0',
+              name: 'textblock_component',
+              codename: 'textblock_component',
+              language: 'en-au',
+              type: 'text_block',
+              collection: 'content_site',
+              sitemap_locations: [],
+              last_modified: '2025-05-06T10:00:00Z',
+              workflow: 'default',
+              workflow_step: 'published',
+            },
+            elements: {
+              text_alignment: {
+                type: 'text',
+                value: 'center',
+              },
+              caption: {
+                type: 'text',
+                value: 'Caption if needed',
+              },
+              title: {
+                type: 'text',
+                value: 'Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae',
+              },
+              content: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.',
+              },
+              sub_content: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+              },
+              ctas: {
+                type: 'modular_content',
+                value: [
+                  {
+                    cta__color: {
+                      name: 'Color',
+                      type: 'multiple_choice',
+                      value: [{ name: 'gold', codename: 'gold' }],
+                    },
+                    cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+                    cta__icon: { name: 'Icon', type: 'asset', value: [] },
+                    cta__link: {
+                      name: 'Link',
+                      type: 'modular_content',
+                      value: [],
+                      linkedItems: [
+                        {
+                          elements: {
+                            label: { name: 'Label', type: 'text', value: 'Explore our range' },
+                            url: { name: 'URL', type: 'text', value: '/explore-our-range' },
+                          },
+                          system: {
+                            codename: 'link__explore_our_range',
+                            collection: 'imf',
+                            id: 'c7aacaf0-3f21-4422-a5b9-4045aab7d904',
+                            language: 'en-au',
+                            lastModified: '2025-05-14T08:56:57.6727918Z',
+                            name: 'Link: Explore our range',
+                            sitemapLocations: [],
+                            type: 'link',
+                            workflow: 'default',
+                            workflowStep: 'draft',
+                          },
+                        },
+                      ],
+                    },
+                    cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+                    cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [] },
+                    cta__size: { name: 'Size', type: 'multiple_choice', value: [] },
+                    cta__text: { name: 'Text', type: 'text', value: 'Watch Video' },
+                  },
+
+                  {
+                    cta__color: {
+                      name: 'Color',
+                      type: 'multiple_choice',
+                      value: [{ name: 'outline', codename: 'outline' }],
+                    },
+                    cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+                    cta__icon: { name: 'Icon', type: 'asset', value: [] },
+                    cta__link: {
+                      name: 'Link',
+                      type: 'modular_content',
+                      value: [],
+                      linkedItems: [
+                        {
+                          elements: {
+                            label: { name: 'Label', type: 'text', value: 'Explore our range' },
+                            url: { name: 'URL', type: 'text', value: '/explore-our-range' },
+                          },
+                          system: {
+                            codename: 'link__explore_our_range',
+                            collection: 'imf',
+                            id: 'c7aacaf0-3f21-4422-a5b9-4045aab7d904',
+                            language: 'en-au',
+                            lastModified: '2025-05-14T08:56:57.6727918Z',
+                            name: 'Link: Explore our range',
+                            sitemapLocations: [],
+                            type: 'link',
+                            workflow: 'default',
+                            workflowStep: 'draft',
+                          },
+                        },
+                      ],
+                    },
+                    cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+                    cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [] },
+                    cta__size: { name: 'Size', type: 'multiple_choice', value: [] },
+                    cta__text: { name: 'Text', type: 'text', value: 'Watch Video' },
+                  },
+                ],
+              },
+              lists: {
+                type: 'modular_content',
+                value: [],
+              },
+              more_information: {
+                title: {
+                  type: 'text',
+                  value: '',
+                },
+                show_tooltip: {
+                  type: 'boolean',
+                  value: true,
+                },
+                content: {
+                  type: 'rich_text',
+                  value:
+                    '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+                },
+              },
+            },
+          },
+        ],
+      },
+      image: {
+        type: 'asset',
+        name: 'Image',
+        value: [
+          {
+            name: 'TrueA2.png',
+            description: 'Indicates our milk is sourced only from cows producing the A2 beta-casein protein—no A1.',
+            type: 'image/png',
+            size: 622853,
+            url: 'https://a-ap.storyblok.com/f/3000738/1080x1080/ec72a044e2/home_what-we-do-small.jpg/m/1600x1600',
+            width: 64,
+            height: 104,
+            renditions: {},
+          },
+        ],
+      },
+      section_options__spacing_top: {
+        type: 'multiple_choice',
+        name: 'Top Spacing',
+        value: [
+          {
+            name: 'Default / 160px',
+            codename: 'default',
+          },
+        ],
+      },
+      section_options__spacing_bottom: {
+        type: 'multiple_choice',
+        name: 'Bottom Spacing',
+        value: [
+          {
+            name: 'Default / 160px',
+            codename: 'default',
+          },
+        ],
+      },
+      section_options__background_color: {
+        type: 'multiple_choice',
+        name: 'Background Color',
+        value: [
+          {
+            name: 'Purple',
+            codename: 'dark_purple',
+          },
+        ],
+      },
+      section_options__background_gradient: {
+        type: 'multiple_choice',
+        name: 'Background Gradient Start',
+        value: '',
+      },
+      section_options__background_image: {
+        type: 'asset',
+        name: 'Background Image',
+        value: [{}],
+      },
+      section_options__container: {
+        type: 'multiple_choice',
+        name: 'Container Size',
+        value: [
+          {
+            name: 'Default',
+            codename: 'none',
+          },
+        ],
+      },
+      section_options__enable_background_drops: {
+        type: 'multiple_choice',
+        name: 'Enable Background Drops',
+        value: [
+          {
+            name: 'No',
+            codename: 'false',
+          },
+        ],
+      },
+    },
+  },
+  modular_content: {},
+};
+
+const FaqBlock = {
+  item: {
+    system: {
+      id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+      name: 'Homepage FAQ',
+      codename: 'homepage_faq',
+      language: 'en-au',
+      type: 'faq',
+      collection: 'imf',
+      sitemap_locations: [],
+      last_modified: '2025-05-14T07:12:30.9572447Z',
+      workflow: 'default',
+      workflow_step: 'draft',
+    },
+    elements: {
+      textblock: {
+        type: 'modular_content',
+        linkedItems: [
+          {
+            system: {
+              id: '12345abc-6789-def0-12345-56789abcdef0',
+              name: 'textblock_component',
+              codename: 'textblock_component',
+              language: 'en-au',
+              type: 'text_block',
+              collection: 'content_site',
+              sitemap_locations: [],
+              last_modified: '2025-05-06T10:00:00Z',
+              workflow: 'default',
+              workflow_step: 'published',
+            },
+            elements: {
+              text_alignment: {
+                type: 'text',
+                value: 'center',
+              },
+              caption: {
+                type: 'text',
+                value: 'Caption if needed',
+              },
+              title: {
+                type: 'text',
+                value: 'Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae',
+              },
+              content: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.',
+              },
+              sub_content: {
+                type: 'rich_text',
+                value:
+                  '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+              },
+              ctas: {
+                type: 'modular_content',
+
+                value: [
+                  {
+                    cta__color: {
+                      name: 'Color',
+                      type: 'multiple_choice',
+                      value: [{ name: 'gold', codename: 'gold' }],
+                    },
+                    cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+                    cta__icon: { name: 'Icon', type: 'asset', value: [] },
+                    cta__link: {
+                      name: 'Link',
+                      type: 'modular_content',
+                      value: [],
+                      linkedItems: [
+                        {
+                          elements: {
+                            label: { name: 'Label', type: 'text', value: 'Explore our range' },
+                            url: { name: 'URL', type: 'text', value: '/explore-our-range' },
+                          },
+                          system: {
+                            codename: 'link__explore_our_range',
+                            collection: 'imf',
+                            id: 'c7aacaf0-3f21-4422-a5b9-4045aab7d904',
+                            language: 'en-au',
+                            lastModified: '2025-05-14T08:56:57.6727918Z',
+                            name: 'Link: Explore our range',
+                            sitemapLocations: [],
+                            type: 'link',
+                            workflow: 'default',
+                            workflowStep: 'draft',
+                          },
+                        },
+                      ],
+                    },
+                    cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+                    cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [] },
+                    cta__size: { name: 'Size', type: 'multiple_choice', value: [] },
+                    cta__text: { name: 'Text', type: 'text', value: 'Watch Video' },
+                  },
+
+                  {
+                    cta__color: {
+                      name: 'Color',
+                      type: 'multiple_choice',
+                      value: [{ name: 'outline', codename: 'outline' }],
+                    },
+                    cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+                    cta__icon: { name: 'Icon', type: 'asset', value: [] },
+                    cta__link: {
+                      name: 'Link',
+                      type: 'modular_content',
+                      value: [],
+                      linkedItems: [
+                        {
+                          elements: {
+                            label: { name: 'Label', type: 'text', value: 'Explore our range' },
+                            url: { name: 'URL', type: 'text', value: '/explore-our-range' },
+                          },
+                          system: {
+                            codename: 'link__explore_our_range',
+                            collection: 'imf',
+                            id: 'c7aacaf0-3f21-4422-a5b9-4045aab7d904',
+                            language: 'en-au',
+                            lastModified: '2025-05-14T08:56:57.6727918Z',
+                            name: 'Link: Explore our range',
+                            sitemapLocations: [],
+                            type: 'link',
+                            workflow: 'default',
+                            workflowStep: 'draft',
+                          },
+                        },
+                      ],
+                    },
+                    cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+                    cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [] },
+                    cta__size: { name: 'Size', type: 'multiple_choice', value: [] },
+                    cta__text: { name: 'Text', type: 'text', value: 'Watch Video' },
+                  },
+                ],
+              },
+              lists: {
+                type: 'modular_content',
+                value: [],
+              },
+              more_information: {
+                title: {
+                  type: 'text',
+                  value: '',
+                },
+                show_tooltip: {
+                  type: 'boolean',
+                  value: true,
+                },
+                content: {
+                  type: 'rich_text',
+                  value:
+                    '<p>Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentu. Lorem ipsum dolor sit amet consectetur. Penatibus lacus vitae condimentum vitae hac.</p>',
+                },
+              },
+            },
+          },
+        ],
+      },
+      faqs: {
+        type: 'modular_content',
+        linkedItems: [
+          {
+            system: {
+              id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+              name: 'Homepage FAQ card1',
+              codename: 'homepage_faq_card1',
+              language: 'en-au',
+              type: 'faq_card',
+              collection: 'imf',
+              sitemap_locations: [],
+              last_modified: '2025-05-14T07:12:30.9572447Z',
+              workflow: 'default',
+              workflow_step: 'draft',
+            },
+            elements: {
+              title: 'Lorem ipsum dolor sit amet consectetur. Augue viverra nec ',
+              content:
+                '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehende</p>',
+            },
+          },
+          {
+            system: {
+              id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+              name: 'Homepage FAQ card1',
+              codename: 'homepage_faq_card1',
+              language: 'en-au',
+              type: 'faq_card',
+              collection: 'imf',
+              sitemap_locations: [],
+              last_modified: '2025-05-14T07:12:30.9572447Z',
+              workflow: 'default',
+              workflow_step: 'draft',
+            },
+            elements: {
+              title: 'Lorem ipsum dolor sit amet consectetur. Augue viverra nec ',
+              content:
+                '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehende</p>',
+            },
+          },
+          {
+            system: {
+              id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+              name: 'Homepage FAQ card1',
+              codename: 'homepage_faq_card1',
+              language: 'en-au',
+              type: 'faq_card',
+              collection: 'imf',
+              sitemap_locations: [],
+              last_modified: '2025-05-14T07:12:30.9572447Z',
+              workflow: 'default',
+              workflow_step: 'draft',
+            },
+            elements: {
+              title: 'Lorem ipsum dolor sit amet consectetur. Augue viverra nec ',
+              content:
+                '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehende</p>',
+            },
+          },
+          {
+            system: {
+              id: '3921ad88-164f-4d9f-935a-72b9998315ce',
+              name: 'Homepage FAQ card1',
+              codename: 'homepage_faq_card1',
+              language: 'en-au',
+              type: 'faq_card',
+              collection: 'imf',
+              sitemap_locations: [],
+              last_modified: '2025-05-14T07:12:30.9572447Z',
+              workflow: 'default',
+              workflow_step: 'draft',
+            },
+            elements: {
+              title: 'Lorem ipsum dolor sit amet consectetur. Augue viverra nec ',
+              content:
+                '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehende</p>',
+            },
+          },
+        ],
+      },
+      section_options__spacing_top: {
+        type: 'multiple_choice',
+        name: 'Top Spacing',
+        value: [
+          {
+            name: 'Default / 160px',
+            codename: 'default',
+          },
+        ],
+      },
+      section_options__spacing_bottom: {
+        type: 'multiple_choice',
+        name: 'Bottom Spacing',
+        value: [
+          {
+            name: 'Default / 160px',
+            codename: 'default',
+          },
+        ],
+      },
+      section_options__background_color: {
+        type: 'multiple_choice',
+        name: 'Background Color',
+        value: [
+          {
+            name: 'Purple',
+            codename: 'dark_purple',
+          },
+        ],
+      },
+      section_options__background_gradient: {
+        type: 'multiple_choice',
+        name: 'Background Gradient Start',
+        value: '',
+      },
+      section_options__background_image: {
+        type: 'asset',
+        name: 'Background Image',
+        value: [{}],
+      },
+      section_options__container: {
+        type: 'multiple_choice',
+        name: 'Container Size',
+        value: [
+          {
+            name: 'Default',
+            codename: 'none',
+          },
+        ],
+      },
+      section_options__enable_background_drops: {
+        type: 'multiple_choice',
+        name: 'Enable Background Drops',
+        value: [
+          {
+            name: 'Yes',
+            codename: 'true',
+          },
+        ],
+      },
+    },
+  },
+  modular_content: {},
+};
+---
+
+<BaseLayout>
+  <QuoteBlock />
+  <NoticeBlock blok="" />
+  <HeroProduct />
+
+  <ProductListing blok={ProductListingConfig} />
+  <TestimonialTwoColumnCarouselBlock />
+  <ContentBlockWithIrregularCardsCarouselBlock />
+  <ContentBlockWithLinkCards blok={LinkCardContentBlockConfig} />
+  <ContentBlockWithVideo blok={ContentBlockWithVideoConfig?.item?.elements} />
+  <ContentBlockWithTextAndBackgroundImage blok={ContentBlockWithTextAndBackgroundImageConfig?.item?.elements} />
+  <ProductInformation blok={ProductDetails} />
+  <FAQ blok={FaqBlock?.item?.elements} />
+</BaseLayout>

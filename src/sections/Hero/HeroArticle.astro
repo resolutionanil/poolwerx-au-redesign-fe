@@ -1,0 +1,233 @@
+---
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import Media from '~/components/Media/Media.astro';
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import IconCalender from '~/components/Icons/IconCalender.astro';
+import IconTickGreen from '~/components/Icons/IconTickGreen.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+
+const blok = Astro.props;
+---
+
+<BaseSectionWrapper tag="banner" blok={blok} class:list={['min-h-[600px] !overflow-visible !py-10 md:!py-16']}>
+  <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-12">
+    <div class="self-center md:col-span-6">
+      <div class="overflow-hidden rounded-lg">
+        <Media blok={blok} customLayout={'cover'} />
+      </div>
+    </div>
+    <div class="flex flex-col justify-center gap-y-6 md:col-span-6 md:pl-8">
+      {
+        blok?.categories && blok?.categories?.length > 0 && (
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-2">
+            {blok?.categories?.map((category) => {
+              return (
+                <span class="bg-moreinfo-background rounded-sm px-2 py-1 text-sm leading-[1.2] font-light">
+                  {category.name}
+                </span>
+              );
+            })}
+          </div>
+        )
+      }
+
+      {
+        blok?.title?.value && isKeyNotEmpty(blok.title, 'value') && (
+          <BaseHeading
+            size="3xl"
+            tag="h1"
+            spacing="none"
+            title={blok.title.value}
+            data-kontent-element-codename="title"
+          />
+        )
+      }
+      <div>
+        {
+          blok?.written_by?.elements?.name?.value && isValueNotEmpty(blok?.written_by?.elements?.name) && (
+            <div class="text-sm leading-[1.2] font-light">
+              <span>Author</span>
+              <span>
+                <span class="text-typo-heading cursor-pointer font-normal underline underline-offset-2" />
+
+                {/* tooltip wrapper */}
+                <div
+                  x-data="Tooltip({tooltipWidthValue:314, displayToolTipOnLeft:true})"
+                  x-on:resize.window.debounce="checkwindowResize"
+                  x-on:click.outside="hideOnclickoutside"
+                  class="group relative inline"
+                >
+                  {/* tooltip button */}
+                  <button
+                    type="button"
+                    x-on:click="toggleTooltip"
+                    class="text-typo-heading inline cursor-pointer font-normal underline underline-offset-2"
+                  >
+                    {blok?.written_by?.elements?.name?.value}
+                  </button>
+                  {/* tooltip container */}
+                  <span
+                    x-show="tooltipOpen"
+                    x-on:mousenter="recalcTooltipPosition"
+                    x-cloak
+                    class="down-traingle absolute top-[calc(100%_+_8px)] left-1/2 block h-4 w-7 -translate-x-1/2 lg:hidden lg:group-hover:block"
+                  >
+                    <span class="sr-only">traingle</span>
+                  </span>
+                  <div
+                    x-ref="tooltipContent"
+                    x-cloak
+                    x-show="tooltipOpen"
+                    class="absolute top-[calc(100%_-_2px)] left-0 z-20 w-[314px] pt-6 text-black lg:hidden lg:group-hover:block"
+                  >
+                    <div class="bg-cream flex flex-col gap-y-4 rounded-lg p-6 shadow-lg">
+                      {blok?.written_by?.elements?.tooltip_title &&
+                        isKeyNotEmpty(blok?.written_by?.elements?.tooltip_title, 'value') && (
+                          <div class="text-xl leading-[1.2] font-normal md:text-2xl">
+                            {blok?.written_by?.elements?.tooltip_title?.value}
+                          </div>
+                        )}
+                      {blok?.written_by?.elements?.description &&
+                        isValueNotEmpty(blok?.written_by?.elements?.description?.value) && (
+                          <CmsRichTextContentRenderer
+                            content={blok?.written_by?.elements?.description.value}
+                            class="c-cms-content text-base"
+                            data-kontent-element-codename="description"
+                          />
+                        )}
+                      {blok?.written_by?.elements?.qualifications?.value &&
+                        blok?.written_by?.elements?.qualifications?.value?.length > 0 && (
+                          <div class="flex items-center gap-x-2">
+                            {blok?.written_by?.elements?.qualifications?.value?.map((qualification) => {
+                              return (
+                                <span class="text-typo-heading rounded-sm bg-white px-2 py-1 text-sm leading-[1.2] font-light">
+                                  {qualification.name}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                </div>
+                {isValueNotEmpty(blok?.written_by?.elements?.title) && (
+                  <span> - {blok?.written_by?.elements?.title?.value}</span>
+                )}
+              </span>
+            </div>
+          )
+        }
+        {
+          (isValueNotEmpty(blok?.first_published_date) ||
+            isValueNotEmpty(blok?.last_updated_date) ||
+            isValueNotEmpty(blok?.next_review_date)) && (
+            <div class="mt-4 flex flex-col flex-wrap items-start gap-x-4 gap-y-4 text-xs leading-[1.2] font-light md:flex-row md:items-center">
+              {isValueNotEmpty(blok?.first_published_date) && (
+                <div class="flex items-center gap-x-1">
+                  <IconCalender width={16} height={16} class="inline-block" />
+                  <span data-kontent-element-codename="lastModified">
+                    First published {blok?.first_published_date?.value}
+                  </span>
+                </div>
+              )}
+              {isValueNotEmpty(blok?.last_updated_date) && (
+                <div class="flex items-center gap-x-1">
+                  <IconCalender width={16} height={16} class="inline-block" />
+                  <span data-kontent-element-codename="lastModified">
+                    Last Updated {blok?.last_updated_date?.value}
+                  </span>
+                </div>
+              )}
+              {isValueNotEmpty(blok?.next_review_date) && (
+                <div class="flex items-center gap-x-1">
+                  <IconCalender width={16} height={16} class="inline-block" />
+                  <span data-kontent-element-codename="nextReviewDate">
+                    Next review {blok?.next_review_date?.value}
+                  </span>
+                </div>
+              )}
+            </div>
+          )
+        }
+        {
+          isValueNotEmpty(blok?.peer_reviewed_by?.elements?.name) && (
+            <div class="mt-8 flex items-start text-sm leading-[1.2] font-light md:items-center">
+              <span class="h-4 w-4">
+                <IconTickGreen width={16} height={16} class="inline-block h-full w-full" />
+              </span>
+              <span class="mx-2 min-w-[107px]">Peer reviewed by:</span>
+              <span>
+                <span class="text-typo-heading cursor-pointer font-normal underline underline-offset-2" />
+
+                {/* tooltip wrapper */}
+                <div
+                  x-data="Tooltip({tooltipWidthValue:314, displayToolTipOnLeft:true})"
+                  x-on:resize.window.debounce="checkwindowResize"
+                  x-on:click.outside="hideOnclickoutside"
+                  class="group relative inline"
+                >
+                  {/* tooltip button */}
+                  <button
+                    type="button"
+                    x-on:click="toggleTooltip"
+                    class="text-typo-heading inline cursor-pointer font-normal underline underline-offset-2"
+                  >
+                    {blok?.peer_reviewed_by?.elements?.name?.value}
+                  </button>
+                  {/* tooltip container */}
+                  <span
+                    x-show="tooltipOpen"
+                    x-on:mousenter="recalcTooltipPosition"
+                    x-cloak
+                    class="down-traingle absolute top-[calc(100%_+_8px)] left-1/2 block h-4 w-7 -translate-x-1/2 lg:hidden lg:group-hover:block"
+                  >
+                    <span class="sr-only">traingle</span>
+                  </span>
+                  <div
+                    x-ref="tooltipContent"
+                    x-cloak
+                    x-show="tooltipOpen"
+                    class="absolute top-[calc(100%_-_2px)] left-0 z-20 w-[314px] pt-6 text-black lg:hidden lg:group-hover:block"
+                  >
+                    <div class="bg-cream flex flex-col gap-y-4 rounded-lg p-6 shadow-lg">
+                      {blok?.peer_reviewed_by?.elements?.tooltip_title &&
+                        isKeyNotEmpty(blok?.peer_reviewed_by?.elements?.tooltip_title, 'value') && (
+                          <div class="text-xl leading-[1.2] font-normal md:text-2xl">
+                            {blok?.peer_reviewed_by?.elements?.tooltip_title?.value}
+                          </div>
+                        )}
+                      {blok?.peer_reviewed_by?.elements?.description &&
+                        isValueNotEmpty(blok?.peer_reviewed_by?.elements?.description?.value) && (
+                          <CmsRichTextContentRenderer
+                            content={blok?.peer_reviewed_by?.elements?.description.value}
+                            class="c-cms-content text-base"
+                            data-kontent-element-codename="description"
+                          />
+                        )}
+                      {blok?.peer_reviewed_by?.elements?.qualifications?.value &&
+                        blok?.peer_reviewed_by?.elements?.qualifications?.value?.length > 0 && (
+                          <div class="flex items-center gap-x-2">
+                            {blok?.peer_reviewed_by?.elements?.qualifications?.value?.map((qualification) => {
+                              return (
+                                <span class="text-typo-heading rounded-sm bg-white px-2 py-1 text-sm leading-[1.2] font-light">
+                                  {qualification.name}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                </div>
+                {isValueNotEmpty(blok?.peer_reviewed_by?.elements?.title) && (
+                  <span> - {blok?.peer_reviewed_by?.elements?.title?.value}</span>
+                )}
+              </span>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</BaseSectionWrapper>

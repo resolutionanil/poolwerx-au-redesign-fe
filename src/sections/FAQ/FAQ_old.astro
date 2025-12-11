@@ -1,0 +1,83 @@
+---
+import { isKeyNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+import IconSearch from '~/components/Icons/IconSearch.astro';
+
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import FAQCard from '~/components/Cards/FAQCard.astro';
+import TextBlockStatic from '~/components/Content/TextBlockStatic.astro';
+
+const { blok } = Astro.props;
+
+const filters = ['filter selected', 'filter default', 'filter default', 'filter default'];
+
+const filterSelected = 'filter selected';
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="space-y-16 md:space-y-24">
+    <!-- text block  -->
+    {
+      isKeyNotEmpty(blok, 'textblock') &&
+        isKeyNotEmpty(blok?.textblock, 'linkedItems') &&
+        isKeyNotEmpty(blok?.textblock?.linkedItems?.[0], 'elements') && (
+          <div class="mx-auto md:max-w-[696px]">
+            <TextBlockStatic elements={blok?.textblock?.linkedItems?.[0]?.elements} />
+          </div>
+        )
+    }
+
+    <div class="space-y-10">
+      <!-- filters and search  -->
+      <div class="flex flex-wrap gap-6 md:items-end md:justify-between">
+        <!-- filters  -->
+        <div class="flex flex-1 flex-wrap items-center gap-4 md:gap-2">
+          {
+            filters?.map((filter) => (
+              <button
+                class:list={[
+                  'cursor-pointer rounded-full px-4 py-2 text-sm transition duration-200',
+                  filterSelected === filter
+                    ? 'text-filter-selected bg-filter-selected-background'
+                    : 'border-filter text-filter hover:text-filter-selected hover:bg-filter-selected-background border bg-transparent',
+                ]}
+              >
+                {filter}
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- search  -->
+        <div class="relative h-16 w-full md:w-82">
+          <input
+            type="text"
+            placeholder="Search"
+            class="placeholder:text-grey text-grey absolute top-0 left-0 h-full w-full rounded-full border border-purple-200 bg-white px-6 py-5.5 pr-18 outline-none placeholder:text-base"
+          />
+
+          <button
+            class="absolute top-0 right-0 flex aspect-square h-full cursor-pointer items-center justify-center rounded-full bg-purple-100 p-6"
+          >
+            <span>
+              <IconSearch />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- faq cards  -->
+      {
+        isKeyNotEmpty(blok, 'faqs') && isKeyNotEmpty(blok?.faqs, 'linkedItems') && (
+          <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+            {blok?.faqs?.linkedItems?.map((faq) => (
+              <div>
+                <FAQCard blok={faq?.elements} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

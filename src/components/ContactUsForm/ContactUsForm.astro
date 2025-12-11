@@ -1,0 +1,399 @@
+---
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import IconDropDown from '../Icons/IconDropDown.astro';
+import type { ContactUsForm } from '~/models';
+import type { contactData } from '~/assets/js/alpine-components/alpine-contact-us';
+import BaseButton from '../Base/BaseButton.astro';
+import IconExport from '../Icons/IconExport.astro';
+
+type Props = ContactUsForm['elements'] & ContactUsForm['system'];
+const blok: Props = Astro.props;
+
+const contactFormData: contactData = {
+  addressee_email: blok.addressee_email?.value,
+  from_addressee: blok?.from_addressee?.value || '',
+  mailchimp_list_id: blok?.mailchimp_list_id?.value || '',
+  success_message: blok?.success_message?.value || 'The form submission was successful',
+  failure_message: blok?.failure_message?.value || 'There was a problem processing this request',
+  recaptcha_site_key: import.meta.env.PUBLIC_RECAPTCHA_KEY, // add this
+  recaptcha_version: 'v2', // optional flag if you want to toggle
+};
+
+const successCTA = {
+  cta__text: {
+    name: 'Text',
+    type: 'text',
+    value: 'Submit ',
+  },
+  cta__link: {
+    name: 'Link',
+    type: 'modular_content',
+    value: ['button_if_needed_538d32a'],
+    linkedItems: [
+      {
+        elements: {
+          label: {
+            name: 'Label',
+            type: 'text',
+            value: 'Submit',
+          },
+          url: {
+            name: 'URL',
+            type: 'text',
+            value: '/feeding-support-and-resources',
+          },
+        },
+        system: {
+          codename: 'button_if_needed_538d32a',
+          collection: 'imf',
+          id: '538d32a5-134e-4384-9dd5-3f4de6a6bcf2',
+          language: 'en-au',
+          lastModified: '2025-07-07T06:14:57.5387334Z',
+          name: 'Submit',
+          sitemapLocations: [],
+          type: 'link',
+          workflowStep: 'draft',
+          workflow: 'default',
+        },
+      },
+    ],
+  },
+  cta__external_uri: {
+    name: 'External URI',
+    type: 'text',
+    value: '',
+  },
+  cta__open_in_new_tab: {
+    name: 'Open in new tab',
+    type: 'multiple_choice',
+    value: [],
+  },
+  cta__color: {
+    name: 'Color',
+    type: 'multiple_choice',
+    value: [
+      {
+        name: 'Gold',
+        codename: 'gold',
+      },
+    ],
+  },
+  cta__size: {
+    name: 'Size',
+    type: 'multiple_choice',
+    value: [
+      {
+        name: 'Large',
+        codename: 'lg',
+      },
+    ],
+  },
+  cta__show_arrow: {
+    name: 'Show arrow',
+    type: 'multiple_choice',
+    value: [
+      {
+        name: 'Yes',
+        codename: 'true',
+      },
+    ],
+  },
+  cta__icon: {
+    name: 'Icon',
+    type: 'asset',
+    value: [],
+  },
+  cta__show_as_tooltip: {
+    name: 'Show as tooltip',
+    type: 'multiple_choice',
+    value: [],
+  },
+  cta__tooltip_title: {
+    name: 'Tooltip title',
+    type: 'text',
+    value: '',
+  },
+  cta__tooltip_content: {
+    images: [],
+    linkedItemCodenames: [],
+    linkedItems: [],
+    links: [],
+    name: 'Tooltip content',
+    type: 'rich_text',
+    value: '<p><br></p>',
+  },
+  cta__video_url: {
+    name: 'Video URL',
+    type: 'text',
+    value: '',
+  },
+  codename: 'button_if_needed',
+  collection: 'imf',
+  id: '66afcf71-0032-48be-80e1-53413e5185cb',
+  language: 'en-au',
+  lastModified: '2025-07-24T06:08:54.2953214Z',
+  name: 'Submit',
+  sitemapLocations: [],
+  type: 'cta_button',
+  workflowStep: 'draft',
+  workflow: 'default',
+};
+---
+
+<BaseSectionWrapper blok={blok} class="bg-cream">
+  <div class="grid grid-cols-12 md:grid-cols-12">
+    <div class="col-span-full flex flex-col justify-center gap-6 md:col-span-6 md:pr-10">
+      {
+        isValueNotEmpty(blok?.text_blk__title?.value) && (
+          <BaseHeading size="2xl" tag="h3" spacing="none" class="last:mb-0" title={blok.text_blk__title.value} />
+        )
+      }
+      {
+        isValueNotEmpty(blok?.text_blk__sub_title?.value) && (
+          <CmsRichTextContentRenderer
+            content={blok?.text_blk__sub_title?.value}
+            class="c-cms-content text-xl leading-[1.2] font-light md:text-2xl"
+          />
+        )
+      }
+    </div>
+
+    <form
+      x-data=`contactUsForm({data:${JSON.stringify(contactFormData)}})`
+      @submit.prevent="submit"
+      class="col-span-12 col-start-1 mt-10 flex flex-col gap-6 rounded-2xl bg-white px-4 py-6 md:col-span-6 md:col-start-7 md:mt-0 md:ml-6 md:px-4"
+    >
+      <div class="flex w-full flex-col gap-6 md:flex-row">
+        <div class="md:w-1/2">
+          <input
+            x-model="firstName"
+            name="firstName"
+            placeholder="First name"
+            class="bg-grey-50 focus:outline-purple w-full rounded-lg px-4 py-6 placeholder:font-light"
+            :class="{ 'border-2 border-red-500': hasError('firstName') }"
+            @input="onNameInput($event)"
+            @blur="markTouched('firstName')"
+          />
+          <div
+            x-show="hasError('firstName')"
+            class="mt-1 text-sm font-light text-red-500"
+            x-text="getErrorMessage('firstName')"
+          >
+          </div>
+        </div>
+        <div class="md:w-1/2">
+          <input
+            x-model="lastName"
+            name="lastName"
+            placeholder="Last name"
+            class="bg-grey-50 focus:outline-purple w-full rounded-lg px-4 py-6 placeholder:font-light"
+            :class="{ 'border-2 border-red-500': hasError('lastName') }"
+            @input="onNameInput($event)"
+            @blur="markTouched('lastName')"
+          />
+          <div
+            x-show="hasError('lastName')"
+            class="mt-1 text-sm font-light text-red-500"
+            x-text="getErrorMessage('lastName')"
+          >
+          </div>
+        </div>
+      </div>
+
+      <div class="flex w-full flex-col gap-6 md:flex-row">
+        <div class="md:w-1/2">
+          <input
+            x-model="emailAddress"
+            type="email"
+            placeholder="Email"
+            class="bg-grey-50 focus:outline-purple w-full rounded-lg px-4 py-6 placeholder:font-light"
+            :class="{ 'border-2 border-red-500': hasError('emailAddress') }"
+            @input="onFieldInput('emailAddress', $event.target.value)"
+            @blur="markTouched('emailAddress')"
+          />
+          <div
+            x-show="hasError('emailAddress')"
+            class="mt-1 text-sm font-light text-red-500"
+            x-text="getErrorMessage('emailAddress')"
+          >
+          </div>
+        </div>
+        <div class="md:w-1/2">
+          <input
+            x-model="phoneNumber"
+            type="tel"
+            placeholder="Phone number"
+            class="bg-grey-50 focus:outline-purple w-full rounded-lg px-4 py-6 placeholder:font-light"
+            :class="{ 'border-2 border-red-500': hasError('phoneNumber') }"
+            @input="onPhoneInput($event)"
+            @blur="markTouched('phoneNumber')"
+          />
+          <div
+            x-show="hasError('phoneNumber')"
+            class="mt-1 text-sm font-light text-red-500"
+            x-text="getErrorMessage('phoneNumber')"
+          >
+          </div>
+        </div>
+      </div>
+
+      <div class="relative w-full">
+        <select
+          x-model="preferredReply"
+          class="bg-grey-50 focus:outline-purple w-full appearance-none rounded-lg border-0 px-4 py-6 pr-12 font-light hover:cursor-pointer"
+          :class="{ 'border-2 border-red-500': hasError('preferredReply'), 'text-gray-400': !preferredReply }"
+          @change="markTouched('preferredReply')"
+        >
+          <option value="" disabled selected hidden>Preferred method of reply</option>
+          <option value="email" class="text-grey bg-white">Email</option>
+          <option value="phone" class="text-grey bg-white">Phone</option>
+          <option value="sms" class="text-grey bg-white">SMS</option>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4">
+          <IconDropDown />
+        </div>
+        <div
+          x-show="hasError('preferredReply')"
+          class="mt-1 text-sm font-light text-red-500"
+          x-text="getErrorMessage('preferredReply')"
+        >
+        </div>
+      </div>
+
+      <div class="relative w-full">
+        <select
+          x-model="topic"
+          class="bg-grey-50 focus:outline-purple w-full appearance-none rounded-lg border-0 px-4 py-6 pr-12 font-light hover:cursor-pointer"
+          :class="{ 'border-2 border-red-500': hasError('topic'), 'text-gray-400': !topic }"
+          @change="markTouched('topic')"
+        >
+          <option value="" disabled selected hidden>Select a topic</option>
+          <option value="Product Enquiry" class="text-grey bg-white">Product Enquiry</option>
+          <option value="Product Feedback" class="text-grey bg-white">Product Feedback</option>
+          <option value="Nutrition & Ingredient Information" class="text-grey bg-white"
+            >Nutrition & Ingredient Information</option
+          >
+          <option value="Choosing the right formula" class="text-grey bg-white">Choosing the right formula</option>
+          <option value="Health Enquiry" class="text-grey bg-white">Health Enquiry</option>
+          <option value="Suggestions and Feedback" class="text-grey bg-white">Suggestions and Feedback</option>
+          <option value="Online Store" class="text-grey bg-white">Online Store</option>
+          <option value="Other" class="text-grey bg-white">Other</option>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4">
+          <IconDropDown />
+        </div>
+        <div x-show="hasError('topic')" class="mt-1 text-sm font-light text-red-500" x-text="getErrorMessage('topic')">
+        </div>
+      </div>
+
+      <div class="bg-grey-50 w-full rounded-lg p-6">
+        <div class="relative cursor-pointer text-center">
+          <p class="text-purple mb-6 text-xl font-light md:text-2xl">Upload files</p>
+
+          <!-- hidden file input -->
+          <input
+            type="file"
+            class="absolute top-0 left-0 h-full w-full cursor-pointer opacity-0"
+            id="contact-files"
+            multiple
+            @change="onFilePick($event); markTouched('files')"
+          />
+
+          <button
+            type="button"
+            class="border-purple text-purple hover:bg-purple inline-flex items-center gap-2 rounded-full border px-6 py-3 text-base transition-colors hover:cursor-pointer hover:text-white"
+            @click="$refs.fileBtn.click()"
+            x-ref="fileBtn"
+            @keydown.enter.prevent="$refs.fileBtn.click()"
+          >
+            <IconExport />
+            Browse
+          </button>
+
+          <!-- Display selected files -->
+          <template x-if="files.length > 0">
+            <div class="mt-4 text-left">
+              <p class="text-sm font-medium text-gray-700">Selected files:</p>
+              <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-gray-600">
+                <template x-for="file in files" :key="file.name">
+                  <li x-text="file.name" class="truncate"></li>
+                </template>
+              </ul>
+            </div>
+          </template>
+        </div>
+        <div x-show="hasError('files')" class="mt-2 text-sm text-red-600" x-text="getErrorMessage('files')"></div>
+      </div>
+
+      <div>
+        <textarea
+          x-model="message"
+          placeholder="Enter your message"
+          rows="5"
+          class="bg-grey-50 resize-vertical focus:outline-purple w-full rounded-lg border-0 p-6 placeholder:font-light"
+          :class="{ 'border-2 border-red-500': hasError('message') }"
+          @input="onFieldInput('message', $event.target.value)"
+          @blur="markTouched('message')"></textarea>
+        <div
+          x-show="hasError('message')"
+          class="mt-1 text-sm font-light text-red-500"
+          x-text="getErrorMessage('message')"
+        >
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <input
+          x-model="termsAccepted"
+          type="checkbox"
+          id="terms"
+          class="bg-grey-50 accent-purple mt-1 h-6 w-6"
+          :class="{ 'border-2 border-red-500': hasError('termsAccepted') }"
+          @change="markTouched('termsAccepted')"
+        />
+        {
+          isValueNotEmpty(blok?.consent_checkbox_message?.value) && (
+            <div class="flex-1">
+              <label for="terms">
+                <CmsRichTextContentRenderer
+                  content={blok?.consent_checkbox_message?.value}
+                  class="c-cms-content text-base leading-[1.2] font-light"
+                />
+              </label>
+              <div
+                x-show="hasError('termsAccepted')"
+                class="mt-1 text-sm font-light text-red-500"
+                x-text="getErrorMessage('termsAccepted')"
+              />
+            </div>
+          )
+        }
+      </div>
+
+      <!-- reCAPTCHA: wire your widget to set recaptchaToken in Alpine -->
+      <div>
+        <div class="" x-ref="recaptchaEl"></div>
+        <div
+          x-show="hasError('recaptcha')"
+          class="mt-1 text-sm font-light text-red-500"
+          x-text="getErrorMessage('recaptcha')"
+        >
+        </div>
+      </div>
+
+      <!-- status -->
+      <template x-if="submitSuccess === true">
+        <p class="text-sm text-green-600" x-text="submitMessage"></p>
+      </template>
+      <template x-if="submitting === true">
+        <div class="border-purple h-8 w-8 animate-spin rounded-full border-b-4"></div>
+      </template>
+      <template x-if="submitting === false">
+        <BaseButton cta={successCTA as any} isButton={true} type="submit" class="w-full md:w-[126px]" />
+      </template>
+    </form>
+  </div>
+</BaseSectionWrapper>

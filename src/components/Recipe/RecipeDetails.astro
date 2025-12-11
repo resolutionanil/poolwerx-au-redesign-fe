@@ -1,0 +1,103 @@
+---
+import type { RecipeDetails } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseHeading from '../Base/BaseHeading.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import BaseButton from '../Base/BaseButton.astro';
+import RecipeShareBlock from '../RecipeShare/RecipeShareBlock.astro';
+
+type Props = RecipeDetails['elements'] & RecipeDetails['system'];
+
+const blok: Props = Astro.props;
+const ctas = returnLinkedItems(blok?.ingredients_cta);
+const directions = returnLinkedItems(blok?.directions);
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex flex-col gap-16 bg-white md:flex-row md:gap-20">
+    <div class="flex w-full flex-col gap-10">
+      <div class="theme-purple bg-purple rounded-2xl px-6 py-10 md:rounded-lg md:p-16">
+        {
+          blok && (
+            <BaseHeading
+              size="xl"
+              tag="h2"
+              spacing="none"
+              title={blok.ingredients.name || 'Ingredients'}
+              data-kontent-element-codename="name"
+              class="mb-4 text-white"
+            />
+          )
+        }
+        {
+          blok && isKeyNotEmpty(blok.ingredients, 'value') && (
+            <CmsRichTextContentRenderer
+              content={blok.ingredients.value}
+              class="c-cms-content mb-4-override text-base text-white"
+              data-kontent-element-codename="ingredients"
+            />
+          )
+        }
+
+        {
+          ctas && ctas.length > 0 && (
+            <div
+              data-kontent-element-codename="ingredients_cta"
+              class:list={['mt-8 flex w-full flex-col gap-4 md:w-auto md:flex-row md:flex-wrap']}
+            >
+              {ctas.map((cta: any) => (
+                <BaseButton cta={cta} class="flex w-full md:w-auto" data-kontent-item-id={cta?.id} />
+              ))}
+            </div>
+          )
+        }
+      </div>
+      <RecipeShareBlock />
+    </div>
+
+    <div class="w-full">
+      {blok && <BaseHeading size="xl" tag="h2" spacing="none" title={'Directions'} class="mb-6" />}
+      {
+        blok?.directions_description && isValueNotEmpty(blok?.directions_description?.value) && (
+          <CmsRichTextContentRenderer
+            content={blok.directions_description.value}
+            class="text-grey c-cms-content recipe-directions-steps text-base"
+            data-kontent-element-codename="direction_description"
+          />
+        )
+      }
+      {
+        directions &&
+          directions.length > 0 &&
+          directions.map((elem, index) => {
+            return (
+              <div class="mb-10 flex gap-6">
+                {directions.length > 1 && (
+                  <div class="flex-shrink-0">
+                    <span class="text-purple text-2xl font-normal md:text-[32px]">{index + 1}</span>
+                  </div>
+                )}
+                <div class="flex flex-col gap-2">
+                  <BaseHeading
+                    size="md"
+                    tag="h3"
+                    spacing="none"
+                    title={elem?.title?.value}
+                    data-kontent-element-codename="name"
+                    class="text-grey"
+                  />
+                  <CmsRichTextContentRenderer
+                    content={elem?.description?.value}
+                    class="text-grey recipe-directions-steps text-base"
+                    data-kontent-element-codename="directions"
+                  />
+                </div>
+              </div>
+            );
+          })
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

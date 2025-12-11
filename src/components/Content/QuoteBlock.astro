@@ -1,0 +1,41 @@
+---
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import CmsRichTextContentRenderer from './CmsRichTextContentRenderer.astro';
+import IconTestimonialComma from '../Icons/IconTestimonialComma.astro';
+import type { QuoteBlock } from '~/models';
+
+type Props = QuoteBlock['elements'] & QuoteBlock['system'];
+
+const data: Props = Astro.props;
+---
+
+<BaseSectionWrapper blok={data}>
+  <div class="grid grid-cols-1 md:grid-cols-12">
+    <div class="flex flex-col items-center justify-center gap-y-10 md:col-span-8 md:col-start-3">
+      <IconTestimonialComma width={88} height={72} />
+      {
+        isValueNotEmpty(data?.quote_text?.value) && (
+          <BaseHeading
+            size="xl"
+            tag="h3"
+            spacing="none"
+            title={data?.quote_text?.value}
+            class="text-center leading-[1.1] font-normal"
+            data-kontent-element-codename="quote_block__quote_text"
+          />
+        )
+      }
+      {
+        isValueNotEmpty(data?.quote_subtext?.value) && (
+          <CmsRichTextContentRenderer
+            content={data.quote_subtext.value}
+            class="text-typo-heading mt-2 text-center text-base leading-[1.4] font-normal"
+            data-kontent-element-codename="quote_block__quote_subtext"
+          />
+        )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

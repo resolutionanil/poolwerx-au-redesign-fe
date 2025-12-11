@@ -1,0 +1,10 @@
+---
+import type { TextBlk } from '~/models';
+import TextBlock from './TextBlock.astro';
+
+type Props = { blok: TextBlk };
+
+const { blok, ...rest } = Astro.props;
+---
+
+<TextBlock blok={blok} class="max-w-[696px] pb-16 md:mx-auto lg:pb-24" {...rest} />

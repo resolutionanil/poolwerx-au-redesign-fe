@@ -1,0 +1,65 @@
+---
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+
+const blok = Astro.props;
+
+const isTitlePositionCenter = blok?.title_position?.value?.[0]?.codename === 'center';
+---
+
+<BaseSectionWrapper blok={blok} class="rounded-lg px-10">
+  <div class="flex flex-col gap-y-4">
+    {
+      blok?.title && isKeyNotEmpty(blok.title, 'value') && (
+        <BaseHeading
+          size="lg"
+          tag="h2"
+          spacing="none"
+          title={blok.title.value}
+          data-kontent-element-codename="title"
+          class={`${isTitlePositionCenter ? 'text-center' : ''} !text-[32px]`}
+        />
+      )
+    }
+    {
+      blok?.sub_title && isValueNotEmpty(blok?.sub_title?.value) && (
+        <CmsRichTextContentRenderer
+          content={blok.sub_title.value}
+          class="text-lg font-light md:text-xl"
+          data-kontent-element-codename="sub_title"
+        />
+      )
+    }
+    {
+      blok?.description && isValueNotEmpty(blok?.description?.value) && (
+        <CmsRichTextContentRenderer
+          content={blok.description.value}
+          class="text-sm"
+          data-kontent-element-codename="description"
+        />
+      )
+    }
+    {
+      blok?.phone_number && isValueNotEmpty(blok?.phone_number?.value) && (
+        <a
+          class="text-typo-heading w-fit text-lg leading-[1.2] underline md:text-xl lg:hover:no-underline"
+          href={`tel:${blok.phone_number.value}`}
+        >
+          {blok.phone_number.value}
+        </a>
+      )
+    }
+    {
+      blok?.email && isValueNotEmpty(blok?.email?.value) && (
+        <a
+          class="text-typo-heading w-fit text-lg leading-[1.2] underline md:text-xl lg:hover:no-underline"
+          href={`mailto:${blok.email.value}`}
+        >
+          {blok.email.value}
+        </a>
+      )
+    }
+  </div>
+</BaseSectionWrapper>

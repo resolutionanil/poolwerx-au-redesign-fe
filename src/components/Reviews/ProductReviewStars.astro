@@ -1,0 +1,105 @@
+---
+type Props = {
+  id: string;
+  name?: string;
+};
+const blok: Props = Astro.props;
+---
+
+<script is:inline>
+  function generateStarHTML(rating) {
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+
+    const fullStarSVG = `
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.5449 6.37305L10.6572 6.71875H16.0215L11.9756 9.6582L11.6816 9.87109L11.7939 10.2168L13.3389 14.9717L9.29395 12.0332L9 11.8193L8.70605 12.0332L4.66016 14.9717L6.20605 10.2168L6.31836 9.87109L6.02441 9.6582L1.97852 6.71875H7.34277L7.45508 6.37305L9 1.61719L10.5449 6.37305Z" fill="#B59543" stroke="#B59543"/>
+      </svg>
+    `;
+
+    const halfStarSVG = `
+      <div style="position: relative; display: inline-block; width: 18px; height: 18px; overflow: hidden;">
+        <!-- Empty star outline -->
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; top: 0; left: 0;">
+          <path d="M10.5449 6.37305L10.6572 6.71875H16.0215L11.9756 9.6582L11.6816 9.87109L11.7939 10.2168L13.3389 14.9717L9.29395 12.0332L9 11.8193L8.70605 12.0332L4.66016 14.9717L6.20605 10.2168L6.31836 9.87109L6.02441 9.6582L1.97852 6.71875H7.34277L7.45508 6.37305L9 1.61719L10.5449 6.37305Z" fill="none" stroke="#B59543"/>
+        </svg>
+        <div style="position: absolute; top: 0; left: 0; width: 50%; height: 100%; overflow: hidden;">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10.5449 6.37305L10.6572 6.71875H16.0215L11.9756 9.6582L11.6816 9.87109L11.7939 10.2168L13.3389 14.9717L9.29395 12.0332L9 11.8193L8.70605 12.0332L4.66016 14.9717L6.20605 10.2168L6.31836 9.87109L6.02441 9.6582L1.97852 6.71875H7.34277L7.45508 6.37305L9 1.61719L10.5449 6.37305Z" fill="#B59543" stroke="#B59543"/>
+          </svg>
+        </div>
+      </div>
+    `;
+
+    const emptyStarSVG = `
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.5449 6.37305L10.6572 6.71875H16.0215L11.9756 9.6582L11.6816 9.87109L11.7939 10.2168L13.3389 14.9717L9.29395 12.0332L9 11.8193L8.70605 12.0332L4.66016 14.9717L6.20605 10.2168L6.31836 9.87109L6.02441 9.6582L1.97852 6.71875H7.34277L7.45508 6.37305L9 1.61719L10.5449 6.37305Z" fill="none" stroke="#B59543"/>
+      </svg>
+    `;
+
+    let starsHTML = '';
+
+    for (let i = 0; i < fullStars; i++) {
+      starsHTML += fullStarSVG;
+    }
+
+    if (hasHalfStar) {
+      starsHTML += halfStarSVG;
+    }
+
+    for (let i = 0; i < emptyStars; i++) {
+      starsHTML += emptyStarSVG;
+    }
+
+    return starsHTML;
+  }
+
+  function formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  window.__productReviewCallbackQueue = window.__productReviewCallbackQueue || [];
+  window.__productReviewCallbackQueue.push(function (ProductReview) {
+    ProductReview.registerUserDefinedWidget('ProductStarReviewWidget', {
+      type: 'custom-inline-rating',
+      initialize: (data, container) => {
+        const listingURL = data.listingUrl || '#';
+        const rating = parseFloat(data.statistics.rating) || 0;
+        const numberOfReviews = parseInt(data.statistics.numberOfReviews) || 0;
+        const formattedReviews = formatNumber(numberOfReviews);
+        const starsHTML = generateStarHTML(rating);
+
+        container.innerHTML = `
+        <div class="flex items-center gap-x-2">
+          <div class="flex items-center gap-x-4">
+            <div class="text-gold flex items-center">
+              ${starsHTML}
+            </div>
+            <div class="text-sm font-light">
+              (${rating} stars)
+            </div>
+          </div> 
+          <div class="font-light text-sm">|</div>
+          <a href="${listingURL}" target="_blank" class="text-sm font-light underline underline-offset-2 decoration-grey">
+            ${formattedReviews} Reviews
+          </a>
+        `;
+      },
+      onError: (error) => {
+        console.error('ProductReview Widget Error:', error);
+      },
+    });
+  });
+</script>
+
+<div data-id={blok.id} class="pr-inline-rating">&nbsp;</div>
+
+<script is:inline>
+  window.__productReviewCallbackQueue = window.__productReviewCallbackQueue || [];
+  window.__productReviewCallbackQueue.push(function (ProductReview) {
+    ProductReview.useUserDefinedWidget('ProductStarReviewWidget', {
+      identificationStrategy: 'from-internal-entry-id',
+    });
+  });
+</script>

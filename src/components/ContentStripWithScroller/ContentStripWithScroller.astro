@@ -1,0 +1,70 @@
+---
+import type { ContentStripWithScroller } from '~/models';
+import BaseCarouselWrapper from '../Base/BaseCarouselWrapper.astro';
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+type Props = ContentStripWithScroller['elements'] & ContentStripWithScroller['system'];
+
+const blok: Props = Astro.props;
+
+const proofPoints = returnLinkedItems(blok.proof_points);
+
+const carouselConfig = {
+  itemsNo: proofPoints?.length ?? 0,
+  enableDots: false,
+  enableArrows: false,
+  enableAutoScroll: true,
+  autoScrollDir: 'forward',
+  speed: 2.25,
+  mobileSpeed: 1.25,
+  loop: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    align: 'start',
+    dragFree: true,
+    loop: true,
+    containScroll: 'trimSnaps',
+    watchDrag: false,
+  },
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="w-full max-w-full overflow-hidden">
+    <BaseCarouselWrapper isOverflow carouselConfig={carouselConfig} class="w-full">
+      {
+        [...Array(2)].flatMap(() =>
+          proofPoints?.map((point) => (
+            <div class="embla__slide min-w-[300px] flex-[0_0_auto] items-center justify-center pl-8 lg:pl-16">
+              <div class="flex flex-shrink-0 items-center gap-2 px-6 lg:px-12">
+                {isValueNotEmpty(point?.icon?.value?.[0]?.url) && (
+                  <div class="h-8 w-8">
+                    <BaseImageRenderer
+                      {...{
+                        src: point.icon.value[0].url,
+                        alt: point?.icon?.value?.[0]?.description || 'icon',
+                        width: 32,
+                        height: 32,
+                        aspectRatio: '1/1',
+                        layout: 'contained',
+                      }}
+                      class=""
+                    />
+                  </div>
+                )}
+
+                {point?.label && isKeyNotEmpty(point?.label, 'value') && (
+                  <div class={`text-typo-heading text-2xl text-[32px] leading-[1.1]`}>{point?.label?.value}</div>
+                )}
+              </div>
+            </div>
+          ))
+        )
+      }
+    </BaseCarouselWrapper>
+  </div>
+</BaseSectionWrapper>

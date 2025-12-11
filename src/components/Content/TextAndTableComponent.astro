@@ -1,0 +1,32 @@
+---
+import type { TextAndTable } from '~/models';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import TextBlockTwoColumn from './TextBlockTwoColumn.astro';
+import CmsRichTextContentRenderer from './CmsRichTextContentRenderer.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = TextAndTable['elements'] & TextAndTable['system'];
+
+const data: Props = Astro.props;
+---
+
+<BaseSectionWrapper blok={data}>
+  <div class="flex flex-col gap-y-10 md:gap-y-20">
+    {
+      data?.two_column_text_block?.linkedItems[0]?.elements?.text_block_left &&
+        data?.two_column_text_block?.linkedItems[0]?.elements?.text_block_right && (
+          <TextBlockTwoColumn blok={data?.two_column_text_block?.linkedItems[0]?.elements} />
+        )
+    }
+    {
+      data?.content && isValueNotEmpty(data?.content?.value) && (
+        <CmsRichTextContentRenderer
+          content={data?.content?.value}
+          class="c-cms-content"
+          data-kontent-item-id={''}
+          data-kontent-element-codename="content"
+        />
+      )
+    }
+  </div>
+</BaseSectionWrapper>

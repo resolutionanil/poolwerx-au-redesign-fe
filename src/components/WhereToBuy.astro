@@ -1,0 +1,12 @@
+---
+import type { WhereToBuy } from '~/models';
+import BaseSectionWrapper from './Base/BaseSectionWrapper.astro';
+
+type Props = WhereToBuy['elements'] & WhereToBuy['system'];
+
+const blok: Props = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="ps-widget" ps-sku="" style="display: block; visibility: visible;" ps-widget-type="embedded"></div>
+</BaseSectionWrapper>

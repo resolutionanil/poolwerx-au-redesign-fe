@@ -1,0 +1,49 @@
+---
+import IconSearch from '~/components/Icons/IconSearch.astro';
+
+type Props = {
+  placeholder?: string;
+};
+
+const { placeholder = '' } = Astro.props;
+---
+
+<>
+  <a href="/search" class="search-icon-link">
+    <span class="sr-only">Search</span>
+    <IconSearch />
+  </a>
+
+  <div class="search-input-wrapper relative w-full" x-data="headerSearch()">
+    <input
+      type="text"
+      placeholder={placeholder || 'Search'}
+      class="placeholder:text-grey text-grey bg-grey-50 w-full rounded-2xl px-4 py-3 pr-10 text-sm font-light outline-none placeholder:text-sm placeholder:font-light"
+      x-model="searchTerm"
+      @keydown="handleKeydown($event)"
+    />
+
+    <button class="text-purple absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer" @click="handleSearch()">
+      <span class="sr-only">icon search</span>
+      <span>
+        <IconSearch />
+      </span>
+    </button>
+  </div>
+</>
+
+<style>
+  .search-icon-link {
+    display: none;
+  }
+
+  @media screen and (min-width: 1170px) and (max-width: 1439px) {
+    .search-icon-link {
+      display: block;
+    }
+
+    .search-input-wrapper {
+      display: none;
+    }
+  }
+</style>

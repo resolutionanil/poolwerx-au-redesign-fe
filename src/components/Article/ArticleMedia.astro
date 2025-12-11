@@ -1,0 +1,16 @@
+---
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import Media from '~/components/Media/Media.astro';
+
+const blok = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok} class="-mt-8 first:mt-0" removeSpacing={true}>
+  {
+    blok && (
+      <div class="h-auto w-full overflow-hidden rounded-lg">
+        <Media blok={blok} customAspectRatio="auto" customWidth="768" data-kontent-item-id={blok.id} />
+      </div>
+    )
+  }
+</BaseSectionWrapper>

@@ -1,0 +1,84 @@
+/* set variables for theme */
+@theme {
+  /* fonts */
+  --font-sans: 'National2', sans-serif;
+
+  /* breakpoints */
+
+  /* color variables */
+  --color-purple: oklch(0.418 0.1597 320.7);
+  --color-purple-50: oklch(0.9421 0.0141 318.7);
+  --color-purple-100: oklch(0.8843 0.0292 320.58);
+  --color-purple-200: oklch(0.7675 0.0621 320.81);
+  --color-purple-300: oklch(0.6477 0.0953 320.84);
+  --color-purple-400: oklch(0.5295 0.1308 320.94);
+  --color-purple-900: oklch(0.2974 0.1059 321.54);
+
+  --color-cream: oklch(0.9546 0.0212 103.89);
+  --color-white: oklch(1 0 0);
+  --color-lavender: oklch(0.874 0.0802 307.83);
+  --color-violet: oklch(0.5592 0.2598 313.73);
+  --color-yellow: oklch(0.772 0.1738 64.55);
+  --color-peach: oklch(0.9343 0.0384 53.32);
+
+  --color-sky-blue: oklch(0.8134 0.1088 236.05);
+  --color-sky-blue-200: oklch(0.9219 0.0449 233.78);
+
+  --color-gold: oklch(0.683 0.1076 87.88);
+  --color-gold-100: oklch(0.8045 0.117 82.76);
+  --color-gold-200: oklch(0.872 0.0462 89.07);
+  --color-gold-300: oklch(0.796 0.1041 84.12);
+  --color-gold-400: oklch(0.8893 0.1144 83.32);
+
+  --color-silver: oklch(0.8328 0 0);
+  --color-silver-100: oklch(0.8945 0 0);
+  --color-silver-900: oklch(0.6731 0 0);
+
+  --color-grey: oklch(0.2727 0 0);
+  --color-grey-50: oklch(0.9761 0 0);
+  --color-grey-100: oklch(0.928 0 0);
+  --color-grey-200: oklch(0.8545 0 0);
+  --color-grey-400: oklch(0.7025 0 0);
+  --color-grey-600: oklch(0.5417 0 0);
+  --color-grey-800: oklch(0.3677 0 0);
+
+  /* border radius */
+  --radius-5xl: 7rem;
+  --radius-6xl: 22.5rem;
+
+  --breakpoint-xs: 23.4rem;
+
+  /*  buttongradient   */
+  --color-gold-light-gradient: 96deg, rgba(#dcb76b, 1) _4.51%, rgba(#ffd47f, 1) _54.81%, rgba(#dcb76b, 1) _95.49%;
+
+  /* theme default */
+  --color-background: var(--color-white);
+  --color-typo-caption: var(--color-purple);
+  --color-typo-heading: var(--color-purple);
+  --color-typo-body: var(--color-grey);
+  --color-typo-date: var(--color-purple-900);
+
+  /* more info - textblock */
+  --color-moreinfo-background: color-mix(in oklch, var(--color-purple) 10%, transparent);
+  --color-moreinfo-icon-text: var(--color-white);
+
+  /* filters and theme - faq block  */
+  --color-filter: var(--color-white);
+  --color-filter-selected: var(--color-purple);
+  --color-filter-selected-background: var(--color-white);
+
+  /* outline button variables  */
+  --color-outline-btn: var(--color-purple);
+  --color-outline-btn-hover: var(--color-purple);
+  --color-outline-btn-background-hover: var(--color-purple-50);
+
+  /* text button variables  */
+  --color-text-btn: var(--color-purple);
+
+  /* theme of link card, article card, faq card and recipe card */
+  --color-card-background: var(--color-cream);
+  --color-card-tag-background: var(--color-white);
+
+  /* email input field  */
+  --color-emailInput-background: var(--color-white);
+}

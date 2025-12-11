@@ -1,0 +1,70 @@
+---
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+
+export interface Props {
+  index?: number | string;
+  tooltipHeader?: string;
+  tooltipMessage: string;
+  isLastChild?: boolean;
+}
+
+const { index, tooltipHeader = 'Information', tooltipMessage, isLastChild = false } = Astro.props;
+---
+
+<div class="relative flex items-center justify-center" x-data="{ open: false }" @click.outside="open = false">
+  <span
+    class="tooltip-trigger inline-flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full text-xs text-white transition-opacity hover:opacity-90"
+    aria-describedby={`tooltip-${index}`}
+    @click="open = !open"
+    @mouseenter="window.innerWidth >= 768 && (open = true)"
+    @mouseleave="window.innerWidth >= 768 && (open = false)"
+  >
+    <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg"
+      ><path d="M18.5 9.218a9 9 0 1 1-18 0 9 9 0 0 1 18 0" fill="#712380"></path><path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M7.872 7.643c0-.331.228-.6.51-.6h.54c.28 0 .547.13.744.363m0 0c.197.232.308.547.308.875v3.865h.646c.281 0 .51.269.51.6 0 .332-.229.6-.51.6H8.381c-.28 0-.509-.268-.509-.6s.228-.6.51-.6h.573V8.281q0-.016-.01-.026a.03.03 0 0 0-.022-.012H8.38c-.28 0-.509-.268-.509-.6"
+        fill="#fff"></path><circle cx="9" cy="4.718" r="1" fill="#fff"></circle></svg
+    >
+  </span>
+
+  <div
+    id={`tooltip-${index}`}
+    x-cloak
+    class:list={[
+      "absolute bottom-[calc(100%+15px)] z-[100] w-[314px] transform rounded-lg bg-[#faf6ed] p-6 shadow-lg transition-all duration-300 ease-in-out after:absolute after:top-full after:border-[10px] after:border-solid after:border-t-[#faf6ed] after:border-r-transparent after:border-b-transparent after:border-l-transparent after:content-['']",
+      // Mobile- positioning - always centered
+      'left-1/2 -translate-x-1/2 after:left-1/2 after:-ml-[10px]',
+      // Desktop- positioning - move to left for last child only taking 4 (index === 3) as last item always
+      isLastChild ? 'md:right-0 md:left-auto md:translate-x-0 md:after:right-0 md:after:left-auto md:after:-ml-0' : '',
+    ]}
+    :class="open ? 'opacity-100 visible' : 'opacity-0 invisible'"
+    role="tooltip"
+    x-show="open"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 transform scale-95"
+    x-transition:enter-end="opacity-100 transform scale-100"
+    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave-start="opacity-100 transform scale-100"
+    x-transition:leave-end="opacity-0 transform scale-95"
+  >
+    <div class="mb-6 flex items-center justify-center text-[#712380]">
+      <span class="mr-2">
+        <svg width="23" height="22" viewBox="0 0 23 22" fill="none">
+          <path
+            d="M11.4483 15.3122V9.8548C11.4483 9.64795 11.3662 9.44973 11.22 9.30351C11.0737 9.15727 10.8754 9.07513 10.6687 9.07513H9.88902M9.88902 15.3121H13.1121M11.5004 20.7777C16.9005 20.7777 21.2782 16.4 21.2782 10.9999C21.2782 5.59983 16.9005 1.22217 11.5004 1.22217C6.10032 1.22217 1.72266 5.59983 1.72266 10.9999C1.72266 16.4 6.10032 20.7777 11.5004 20.7777ZM11.0585 6.41995C10.8432 6.41995 10.6688 6.24542 10.6688 6.03013C10.6688 5.81484 10.8432 5.64031 11.0585 5.64031C11.2738 5.64031 11.4482 5.81484 11.4482 6.03013C11.4482 6.24542 11.2738 6.41995 11.0585 6.41995Z"
+            stroke="#712380"
+            stroke-width="1.2"
+            stroke-miterlimit="10"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </span>
+
+      <span class="font-national text-base">
+        {tooltipHeader}
+      </span>
+    </div>
+    <CmsRichTextContentRenderer content={tooltipMessage} class="tooltip-content" />
+  </div>
+</div>

@@ -1,0 +1,241 @@
+---
+import IconClose from '~/components/Icons/IconClose.astro';
+import TextBlock from '../Content/TextBlock.astro';
+import BaseButton from '../Base/BaseButton.astro';
+
+const { data, key } = Astro.props;
+
+const startDateTime = data?.start_date_time?.value || '';
+const endDateTime = data?.end_date_time?.value || '';
+
+const pathsToDisplay = data?.paths?.value?.split(',').map((p: string) => p.trim()) || [];
+
+const isWithinDateRange = () => {
+  try {
+    const currentDate = new Date();
+    const startDate = new Date(startDateTime);
+    const endDate = new Date(endDateTime);
+    // Check if dates are valid
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      return false;
+    }
+    const isWithin = currentDate >= startDate && currentDate <= endDate;
+    return isWithin;
+  } catch (error) {
+    console.error('Error checking date range:', error);
+    return false;
+  }
+};
+
+const isPathMatch = () => {
+  if (pathsToDisplay.length === 0) {
+    return true; // If no paths are specified, show everywhere by default.
+  }
+
+  const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'; // Normalize current path
+
+  for (const path of pathsToDisplay) {
+    if (path === '*') {
+      return true; // Wildcard matches all paths
+    }
+    const normalizedDisplayPath = path.replace(/\/$/, '') || '/';
+    if (normalizedDisplayPath === currentPath) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
+const showBasicPopup = isWithinDateRange() && isPathMatch();
+
+const urgency = (data && data?.urgency?.value?.[0]?.codename) || 'low';
+const contentId = key || '';
+
+const popupType = (data && data?.popup_type?.value?.[0]?.codename) || 'normal';
+
+const popupConfigData = {
+  open: false,
+  urgency: urgency,
+  contentId: contentId,
+  popupType: popupType,
+};
+
+const noCTA = data?.text_blk__cta_list?.linkedItems?.length === 0;
+
+const defaultPrimaryCTA = {
+  cta__text: { name: 'Text', type: 'text', value: 'I have read and understood' },
+  cta__link: {
+    name: 'Link',
+    type: 'modular_content',
+    value: ['creamy_custard_b50e873'],
+    linkedItems: [
+      {
+        elements: {
+          label: { name: 'Label', type: 'text', value: 'Creamy custard' },
+          url: {
+            name: 'URL',
+            type: 'text',
+            value: '/feeding-support-and-resources/expert-guides-and-resources/recipes/creamy-custard',
+          },
+        },
+        system: {
+          codename: 'creamy_custard_b50e873',
+          collection: 'imf',
+          id: 'b50e8737-e332-49ca-bbd2-a6d20c5bf933',
+          language: 'en-au',
+          lastModified: '2025-08-11T10:00:35.0629695Z',
+          name: 'Creamy custard',
+          sitemapLocations: [],
+          type: 'link',
+          workflowStep: 'published',
+          workflow: 'default',
+        },
+      },
+    ],
+  },
+  cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+  cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+  cta__color: { name: 'Color', type: 'multiple_choice', value: [{ name: 'Gold', codename: 'gold' }] },
+  cta__size: { name: 'Size', type: 'multiple_choice', value: [{ name: 'Large', codename: 'lg' }] },
+  cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [{ name: 'Yes', codename: 'true' }] },
+  cta__icon: { name: 'Icon', type: 'asset', value: [] },
+  cta__show_as_tooltip: { name: 'Show as tooltip', type: 'multiple_choice', value: [] },
+  cta__tooltip_title: { name: 'Tooltip title', type: 'text', value: '' },
+  cta__tooltip_content: {
+    images: [],
+    linkedItemCodenames: [],
+    linkedItems: [],
+    links: [],
+    name: 'Tooltip content',
+    type: 'rich_text',
+    value: '<p><br></p>',
+  },
+  cta__video_url: { name: 'Video URL', type: 'text', value: null },
+  cta__is_where_to_buy_button: { name: 'Is Where To Buy Button', type: 'multiple_choice', value: [] },
+  cta__where_to_buy_sku: { name: 'Where To Buy SKU', type: 'text', value: '' },
+};
+const defaultSecondaryCTA = {
+  cta__text: { name: 'Text', type: 'text', value: 'Cancel' },
+  cta__link: {
+    name: 'Link',
+    type: 'modular_content',
+    value: ['creamy_custard_b50e873'],
+    linkedItems: [
+      {
+        elements: {
+          label: { name: 'Label', type: 'text', value: 'Creamy custard' },
+          url: {
+            name: 'URL',
+            type: 'text',
+            value: '/feeding-support-and-resources/expert-guides-and-resources/recipes/creamy-custard',
+          },
+        },
+        system: {
+          codename: 'creamy_custard_b50e873',
+          collection: 'imf',
+          id: 'b50e8737-e332-49ca-bbd2-a6d20c5bf933',
+          language: 'en-au',
+          lastModified: '2025-08-11T10:00:35.0629695Z',
+          name: 'Creamy custard',
+          sitemapLocations: [],
+          type: 'link',
+          workflowStep: 'published',
+          workflow: 'default',
+        },
+      },
+    ],
+  },
+  cta__external_uri: { name: 'External URI', type: 'text', value: '' },
+  cta__open_in_new_tab: { name: 'Open in new tab', type: 'multiple_choice', value: [] },
+  cta__color: { name: 'Color', type: 'multiple_choice', value: [{ name: 'Purple', codename: 'purple' }] },
+  cta__size: { name: 'Size', type: 'multiple_choice', value: [{ name: 'Large', codename: 'lg' }] },
+  cta__show_arrow: { name: 'Show arrow', type: 'multiple_choice', value: [{ name: 'Yes', codename: 'true' }] },
+  cta__icon: { name: 'Icon', type: 'asset', value: [] },
+  cta__show_as_tooltip: { name: 'Show as tooltip', type: 'multiple_choice', value: [] },
+  cta__tooltip_title: { name: 'Tooltip title', type: 'text', value: '' },
+  cta__tooltip_content: {
+    images: [],
+    linkedItemCodenames: [],
+    linkedItems: [],
+    links: [],
+    name: 'Tooltip content',
+    type: 'rich_text',
+    value: '<p><br></p>',
+  },
+  cta__video_url: { name: 'Video URL', type: 'text', value: null },
+  cta__is_where_to_buy_button: { name: 'Is Where To Buy Button', type: 'multiple_choice', value: [] },
+  cta__where_to_buy_sku: { name: 'Where To Buy SKU', type: 'text', value: '' },
+};
+---
+
+{
+  showBasicPopup && (
+    <div x-data={`popup(${JSON.stringify(popupConfigData)})`} data-alpine-component="popup" class="popup-container">
+      <div
+        x-show="open"
+        style="display: none"
+        @keydown.escape.prevent.stop="toggle"
+        role="dialog"
+        aria-modal="true"
+        class="fixed inset-0 z-50 overflow-y-auto"
+      >
+        <div
+          x-show="open"
+          x-transition:enter="ease-out duration-300"
+          x-transition:enter-start="opacity-0"
+          x-transition:enter-end="opacity-100"
+          x-transition:leave="ease-in duration-200"
+          x-transition:leave-start="opacity-100"
+          x-transition:leave-end="opacity-0"
+          @click="handleOutsideClick"
+          class="fixed inset-0 bg-black/50"
+        />
+
+        <div
+          x-show="open"
+          x-transition:enter="ease-out duration-300"
+          x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+          x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+          x-transition:leave="ease-in duration-200"
+          x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+          x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+          class="flex min-h-screen w-full items-center justify-center p-4 md:p-14"
+        >
+          <div class:list={['relative mx-auto w-full shadow-xl md:w-[800px]']}>
+            {/* close button  */}
+            <div x-show="popupType !== 'strict'" class="mb-2 flex justify-end">
+              <button
+                type="button"
+                @click="handleCloseClick()"
+                class="md:hover:text-purple cursor-pointer text-white transition duration-300"
+              >
+                <IconClose />
+              </button>
+            </div>
+
+            {/* popup comtent  */}
+            <div
+              class="h-full max-h-[90vh] overflow-auto border-4 bg-white px-4 py-6 md:px-14 md:py-14"
+              x-bind:class="isFocusing ? 'border-purple' : 'border-transparent'"
+            >
+              <TextBlock blok={data} />
+              {noCTA && (
+                <div class="mt-8 flex items-center justify-between">
+                  <BaseButton class="w-auto" cta={defaultPrimaryCTA as any} isButton={true} onClick="toggle()" />
+                  <BaseButton
+                    class="w-auto"
+                    x-show="popupType !== 'strict'"
+                    cta={defaultSecondaryCTA as any}
+                    isButton={true}
+                    onClick="handleCloseClick()"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,97 @@
+---
+import BaseCarouselWrapper from '~/components/Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import LinkCard from '~/components/Cards/LinkCard.astro';
+import type { StaticContentBlockWithLinkCards } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import TextBlock from '~/components/Content/TextBlock.astro';
+import TextBlockTwoColumn from '~/components/Content/TextBlockTwoColumn.astro';
+
+type Props = StaticContentBlockWithLinkCards['elements'] & StaticContentBlockWithLinkCards['system'];
+
+const blok = Astro.props;
+const cards = returnLinkedItems(blok?.cards);
+const twoColTextBlok = returnLinkedItems(blok?.two_column_heading_block);
+
+const transformedData = cards?.map((card) => ({
+  slug: { value: null },
+  metadata__title: { value: card.title?.value },
+  metadata__og_image: {
+    value:
+      card.media__desktop_image?.value?.length > 0
+        ? card.media__desktop_image.value
+        : card.media__mobile_image?.value || [],
+  },
+  metadata__description: { value: card.sub_title?.value },
+  metadata__overview_card_cta: null,
+}));
+
+const enableCarousel = cards && cards?.length > 3;
+const gridClass =
+  cards && cards?.length === 3 ? 'lg:grid-cols-3' : cards && cards?.length <= 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-1';
+
+const imageAspect =
+  cards && cards?.length === 2
+    ? 'aspect-[592/384]'
+    : (cards && cards?.length === 3) || (cards && cards?.length > 3)
+      ? 'aspect-[384/384]'
+      : 'aspect-auto';
+
+const carouselConfig = {
+  itemsNo: cards?.length ?? 0,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex flex-col gap-16 md:gap-20">
+    <div class="grid w-full grid-cols-12">
+      <div class="col-span-12 col-start-1 md:col-span-7 md:col-start-3">
+        {
+          twoColTextBlok && twoColTextBlok?.length > 0 ? (
+            <TextBlockTwoColumn blok={twoColTextBlok[0]} />
+          ) : (
+            <TextBlock blok={blok} />
+          )
+        }
+      </div>
+    </div>
+
+    <div>
+      {
+        enableCarousel
+          ? transformedData &&
+            isValueNotEmpty(transformedData) && (
+              <BaseCarouselWrapper showCarouselNumbers={true} carouselConfig={carouselConfig} isOverflow>
+                {transformedData?.map((item) => {
+                  return (
+                    <div
+                      class="embla__slide xs:flex-[0_0_315px] mr-8 flex-[0_0_91.84%] last:mr-0 lg:flex-[0_0_384px]"
+                      data-kontent-item-id={item.metadata__title}
+                    >
+                      <LinkCard blok={item} imageAspect={imageAspect} />
+                    </div>
+                  );
+                })}
+              </BaseCarouselWrapper>
+            )
+          : transformedData &&
+            isValueNotEmpty(transformedData) && (
+              <div class={`grid grid-cols-1 gap-8 md:grid-cols-1 ${gridClass} mx-auto`}>
+                {transformedData?.map((card) => (
+                  <LinkCard blok={card} imageAspect={imageAspect} />
+                ))}
+              </div>
+            )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

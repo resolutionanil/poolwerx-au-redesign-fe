@@ -1,0 +1,80 @@
+---
+import BaseCarouselWrapper from '~/components/Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import ProductCard from '~/components/Cards/Products/ProductCard.astro';
+import HeadingTextBlock from '~/components/Content/HeadingTextBlock.astro';
+import type { ProductsListing } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isHeadingNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = ProductsListing['elements'] & ProductsListing['system'];
+
+const blok: Props = Astro.props;
+
+let productCards = returnLinkedItems(blok?.product_cards);
+
+const isHeadingBlockExists = isHeadingNotEmpty(blok);
+
+const isProductImageOnTopOfTexts = blok?.product_cards_has_image_on_top_of_texts?.value?.[0]?.codename === 'yes';
+
+let numberOfColumns = 2;
+if (isProductImageOnTopOfTexts) {
+  numberOfColumns = blok?.number_of_columns?.value?.[0]?.codename === 'n3' ? 3 : 4;
+}
+
+const carouselConfig = {
+  itemsNo: productCards?.length ?? 0,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  {isHeadingBlockExists && <HeadingTextBlock blok={blok} data-kontent-element-codename="text_block" />}
+
+  {
+    productCards && productCards?.length > 0 && (
+      <div
+        class:list={[
+          {
+            'grid grid-cols-1 gap-x-8 gap-y-16 lg:grid-cols-2 lg:gap-y-20': numberOfColumns === 2,
+            'hidden lg:grid lg:grid-cols-3 lg:gap-x-8 lg:gap-y-16': numberOfColumns === 3,
+            'hidden lg:grid lg:grid-cols-4 lg:gap-x-8 lg:gap-y-16': numberOfColumns === 4,
+          },
+        ]}
+      >
+        {productCards.map((product) => {
+          return (
+            <ProductCard
+              card={product}
+              data-kontent-item-id={product.id}
+              isProductImageOnTopOfTexts={isProductImageOnTopOfTexts}
+            />
+          );
+        })}
+      </div>
+    )
+  }
+
+  {
+    isProductImageOnTopOfTexts && productCards && productCards?.length > 0 && (
+      <BaseCarouselWrapper carouselConfig={carouselConfig} class="lg:hidden">
+        {productCards.map((product) => (
+          <div class="embla__slide mr-8 flex-[0_0_315px] last:mr-0">
+            <ProductCard
+              card={product}
+              data-kontent-item-id={product.id}
+              isProductImageOnTopOfTexts={isProductImageOnTopOfTexts}
+            />
+          </div>
+        ))}
+      </BaseCarouselWrapper>
+    )
+  }
+</BaseSectionWrapper>

@@ -1,0 +1,13 @@
+---
+import type { TwoColumnTextBlock } from '~/models';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import TextBlockTwoColumn from '~/components/Content/TextBlockTwoColumn.astro';
+
+type Props = TwoColumnTextBlock['elements'] & TwoColumnTextBlock['system'];
+
+const blok = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <TextBlockTwoColumn blok={blok} />
+</BaseSectionWrapper>

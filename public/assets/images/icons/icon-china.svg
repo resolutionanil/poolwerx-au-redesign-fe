@@ -1,0 +1,54 @@
+<svg width="40" height="28" viewBox="0 0 40 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="40" height="28" fill="#E5E5E5"/>
+<g id="Navigation">
+<path d="M-1283 -3970C-1283 -3971.1 -1282.1 -3972 -1281 -3972H1899C1900.1 -3972 1901 -3971.1 1901 -3970V1939C1901 1940.1 1900.1 1941 1899 1941H-1281C-1282.1 1941 -1283 1940.1 -1283 1939V-3970Z" fill="#EFEFEF"/>
+<path d="M-1281 -3972V-3971H1899V-3972V-3973H-1281V-3972ZM1901 -3970H1900V1939H1901H1902V-3970H1901ZM1899 1941V1940H-1281V1941V1942H1899V1941ZM-1283 1939H-1282V-3970H-1283H-1284V1939H-1283ZM-1281 1941V1940C-1281.55 1940 -1282 1939.55 -1282 1939H-1283H-1284C-1284 1940.66 -1282.66 1942 -1281 1942V1941ZM1901 1939H1900C1900 1939.55 1899.55 1940 1899 1940V1941V1942C1900.66 1942 1902 1940.66 1902 1939H1901ZM1899 -3972V-3971C1899.55 -3971 1900 -3970.55 1900 -3970H1901H1902C1902 -3971.66 1900.66 -3973 1899 -3973V-3972ZM-1281 -3972V-3973C-1282.66 -3973 -1284 -3971.66 -1284 -3970H-1283H-1282C-1282 -3970.55 -1281.55 -3971 -1281 -3971V-3972Z" fill="black" fill-opacity="0.1"/>
+<g id="Language">
+<rect width="1440" height="799" transform="translate(-995 -431)" fill="white"/>
+<g id="Frame 15110">
+<g id="Frame 14408" filter="url(#filter0_d_3128_9944)">
+<rect x="-24" y="-353" width="264" height="439.152" rx="8" fill="white"/>
+<g id="Frame 14515">
+<g id="Frame 14513">
+<g id="Flag-of-China-01-1 1" clip-path="url(#clip0_3128_9944)">
+<g id="Clip path group">
+<mask id="mask0_3128_9944" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="41" height="28">
+<g id="clip-path">
+<path id="Vector" d="M40.0021 0.489746H0.00213623V27.1564H40.0021V0.489746Z" fill="white"/>
+</g>
+</mask>
+<g mask="url(#mask0_3128_9944)">
+<g id="Group">
+<path id="Vector_2" d="M42.0939 -2.17676H-2.08905V29.8232H42.0939V-2.17676Z" fill="#DB1F26"/>
+<path id="Vector_3" d="M40.0021 0.489746H0.00213623V27.1564H40.0021V0.489746Z" fill="#DD2D26"/>
+<path id="Vector_4" d="M7.64162 8.0813L9.88989 6.4365H7.11069L6.25176 3.7749L5.39309 6.4365H2.61389L4.86216 8.0813L4.00349 10.7429L6.25176 9.0981L8.50029 10.7429L7.64162 8.0813Z" fill="#FDDD00"/>
+<path id="Vector_5" d="M12.9941 4.09673L13.8971 3.88739L13.0445 3.52233L13.1259 2.59326L12.5179 3.29699L11.6653 2.93166L12.1419 3.73166L11.5339 4.4354L12.4365 4.22606L12.9131 5.02606L12.9941 4.09673Z" fill="#FDDD00"/>
+<path id="Vector_6" d="M15.3915 6.78279L16.304 6.94252L15.6592 6.27319L16.092 5.44839L15.2606 5.85932L14.6155 5.18945L14.7464 6.11319L13.915 6.52385L14.8275 6.68385L14.9584 7.60732L15.3915 6.78279Z" fill="#FDDD00"/>
+<path id="Vector_7" d="M15.6454 10.329L16.3747 9.75433L15.4491 9.78767L15.1312 8.91113L14.8768 9.8082L13.9512 9.84153L14.7195 10.3626L14.4648 11.2597L15.1944 10.6847L15.963 11.2055L15.6454 10.329Z" fill="#FDDD00"/>
+<path id="Vector_8" d="M13.0072 13.0688L13.9006 12.8218L13.0339 12.4928L13.0768 11.561L12.4982 12.2893L11.6312 11.9602L12.1406 12.7397L11.5619 13.4682L12.4552 13.2213L12.9643 14.0008L13.0072 13.0688Z" fill="#FDDD00"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_3128_9944" x="-32" y="-357" width="280" height="455.151" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="4"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3128_9944"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_3128_9944" result="shape"/>
+</filter>
+<clipPath id="clip0_3128_9944">
+<rect width="40" height="26.6667" fill="white" transform="translate(0 0.484863)"/>
+</clipPath>
+</defs>
+</svg>

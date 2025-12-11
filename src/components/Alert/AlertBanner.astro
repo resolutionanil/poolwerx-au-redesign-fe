@@ -1,0 +1,39 @@
+---
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import CmsRichTextContentRenderer from '../Content/CmsRichTextContentRenderer.astro';
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+
+const { alertBanner } = Astro.props;
+---
+
+<div class="bg-violet py-4">
+  <div class="o-container flex items-start gap-x-4 md:items-center">
+    <div class="h-[28px] w-[28px] flex-shrink-0">
+      {
+        isValueNotEmpty(alertBanner.icon?.value[0].url) && (
+          <BaseImageRenderer
+            {...{
+              src: alertBanner?.icon?.value[0]?.url,
+              alt: alertBanner?.icon?.value[0]?.description || 'Alert Icon',
+              width: 28,
+              height: 28,
+              widths: [28],
+              aspectRatio: '1',
+              layout: 'contained',
+            }}
+            class="h-full w-full"
+          />
+        )
+      }
+    </div>
+    {
+      alertBanner?.description && isValueNotEmpty(alertBanner?.description?.value) && (
+        <CmsRichTextContentRenderer
+          content={alertBanner?.description.value}
+          class="c-cms-content text-white"
+          data-kontent-element-codename="description"
+        />
+      )
+    }
+  </div>
+</div>

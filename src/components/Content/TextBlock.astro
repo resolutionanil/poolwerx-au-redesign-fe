@@ -1,0 +1,102 @@
+---
+import BaseHeading from '../Base/BaseHeading.astro';
+import BaseIconStrips from '../ProofPoints/BaseIconStrips.astro';
+import { isKeyNotEmpty, isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import BaseCaption from '../Base/BaseCaption.astro';
+import CmsRichTextContentRenderer from './CmsRichTextContentRenderer.astro';
+import BaseButton from '../Base/BaseButton.astro';
+import MoreInformationAccordion from '../Accordion/MoreInformationAccordion.astro';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+import type { TextBlk } from '~/models';
+type Props = { blok: TextBlk; class?: string; isSmallTitle?: boolean };
+
+const { blok, class: className = '', isSmallTitle, ...rest } = Astro.props;
+const data = blok ?? rest;
+
+const ctas = returnLinkedItems(data.text_blk__cta_list);
+const timelineItems = returnLinkedItems(data.text_blk__timeline_item);
+
+const hrAligmentClass =
+  data?.text_blk__horizontal_aligment?.value?.[0]?.name === 'center' ? 'text-center md:items-center' : '';
+
+const hrAligmentButtonClass =
+  data?.text_blk__horizontal_aligment?.value?.[0]?.name === 'center' ? 'md:justify-center' : '';
+
+const more_info = returnLinkedItems(data?.text_blk__info_box);
+
+const hasOtherContent =
+  (data?.text_blk__title && isKeyNotEmpty(data.text_blk__title, 'value')) ||
+  (data?.text_blk__sub_title && isValueNotEmpty(data?.text_blk__sub_title?.value)) ||
+  (data?.text_blk__description && isValueNotEmpty(data.text_blk__description.value)) ||
+  timelineItems ||
+  ctas;
+---
+
+<div class:list={[className, hrAligmentClass, `flex w-full flex-col`]}>
+  {
+    data?.text_blk__label && isKeyNotEmpty(data.text_blk__label, 'value') && (
+      <BaseCaption caption={data.text_blk__label.value} />
+    )
+  }
+  <div class={`flex flex-col w-full ${hasOtherContent ? 'gap-y-10' : ''}`}>
+    {
+      hasOtherContent && (
+        <div class="flex flex-col">
+          <div class="flex flex-col gap-y-6">
+            {data?.text_blk__title && isKeyNotEmpty(data.text_blk__title, 'value') && (
+              <BaseHeading
+                size={isSmallTitle ? 'xl' : '2xl'}
+                tag="h2"
+                spacing="none"
+                title={data.text_blk__title.value}
+                data-kontent-element-codename="text_blk__title"
+              />
+            )}
+            {data?.text_blk__sub_title && isValueNotEmpty(data?.text_blk__sub_title?.value) && (
+              <CmsRichTextContentRenderer
+                content={data.text_blk__sub_title.value}
+                class="c-cms-content text-xl md:text-2xl"
+                data-kontent-element-codename="text_blk__sub_title"
+              />
+            )}
+            {data?.text_blk__description && isValueNotEmpty(data.text_blk__description.value) && (
+              <CmsRichTextContentRenderer
+                content={data.text_blk__description.value}
+                class="c-cms-content text-base"
+                data-kontent-element-codename="text_blk__description"
+              />
+            )}
+          </div>
+
+          {timelineItems && (
+            <div
+              class="mt-8 flex flex-col items-start space-y-8 text-left"
+              data-kontent-element-codename="text_blk__timeline_item"
+            >
+              {timelineItems.map((list, index: number) => (
+                <BaseIconStrips key={index} iconStrips={list} data-kontent-item-id={list.id} />
+              ))}
+            </div>
+          )}
+          {ctas && (
+            <div
+              data-kontent-element-codename="text_blk__cta_list"
+              class:list={[
+                'mt-8 flex w-full flex-col gap-x-4 gap-y-4 md:w-auto md:flex-row md:flex-wrap',
+                hrAligmentButtonClass,
+                hrAligmentButtonClass ? `items-center md:items-start` : '',
+              ]}
+            >
+              {ctas.slice(0, 3).map((cta: any) => (
+                <BaseButton cta={cta} class="flex w-full md:w-auto" data-kontent-item-id={cta.id} />
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    {more_info && more_info.map((item) => <MoreInformationAccordion blok={item} data-kontent-item-id={item.id} />)}
+  </div>
+</div>

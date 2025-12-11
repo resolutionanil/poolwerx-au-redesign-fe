@@ -1,0 +1,100 @@
+---
+import BaseCarouselWrapper from '../Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '../Base/BaseSectionWrapper.astro';
+import TestimonialCard from '../Cards/TestimonialCard.astro';
+import TwoColumnCarouselWrapper from './TwoColumnCarouselWrapper.astro';
+
+const carouselConfig = {
+  itemsNo: 3,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+
+const carouselItems = [
+  {
+    title: 'Customer Testimonial 1',
+    content:
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore etrem',
+    review_rating: 5,
+    review: 'Highly recommend it to everyone.',
+    name: 'John Doe',
+    position: 'CEO, Company A',
+  },
+  {
+    title: 'Customer Testimonial 2',
+    content: 'Amazing quality and great customer service. Will definitely buy again.',
+    review_rating: 4,
+    review: 'Will definitely buy again.',
+    name: 'Jane Smith',
+    position: 'Marketing Manager, Company B',
+  },
+  {
+    title: 'Customer Testimonial 3',
+    content: 'A game-changer in the industry. Absolutely love it!',
+    review_rating: 5,
+    review: 'Absolutely love it!',
+    name: 'Alice Johnson',
+    position: 'Product Designer, Company C',
+  },
+];
+
+const blok = {
+  block_options: {
+    section_id: {
+      type: 'text',
+      name: 'sectionIDHere',
+      value: '#section1',
+    },
+    show_container: {
+      type: 'boolean',
+      name: 'Show Container',
+      value: true,
+    },
+    background_color: {
+      type: 'multiple_choice',
+      name: 'Bgcolor',
+      value: 'theme-purple',
+    },
+    top_spacing: {
+      type: 'multiple_choice',
+      name: 'Bgcolor',
+      value: 'default',
+    },
+    bottom_spacing: {
+      type: 'multiple_choice',
+      name: 'Bgcolor',
+      value: 'default',
+    },
+    show_pattern: {
+      type: 'boolean',
+      value: true,
+    },
+  },
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  <TwoColumnCarouselWrapper blok={blok} hasPeek={false}>
+    {
+      carouselItems.length > 0 && (
+        <div slot="carousel" class="w-full">
+          <BaseCarouselWrapper arrowsOnLeft carouselConfig={carouselConfig}>
+            {carouselItems.map((item: any, index: number) => (
+              <div class:list={[['embla__slide mr-8 flex-[0_0_100%] last:mr-0 xl:flex-[0_0_592px]']]}>
+                <TestimonialCard testimonial={item} key={index} />
+              </div>
+            ))}
+          </BaseCarouselWrapper>
+        </div>
+      )
+    }
+  </TwoColumnCarouselWrapper>
+</BaseSectionWrapper>
+
+<style></style>

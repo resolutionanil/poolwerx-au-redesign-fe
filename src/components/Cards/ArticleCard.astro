@@ -1,0 +1,121 @@
+---
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import BaseButton from '~/components/Base/BaseButton.astro';
+import { ensureTrailingSlash } from '~/utils/string/ensureTrailingSlash';
+
+import type { Article } from '~/models';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = {
+  blok: Article['elements'] & Article['system'];
+};
+
+const { blok } = Astro.props;
+
+const ctas = returnLinkedItems(blok?.metadata__overview_card_cta);
+---
+
+<div
+  class={`group card-theme bg-card-background w-full rounded-lg overflow-hidden transition-shadow duration-300 hover:shadow-lg h-full flex flex-col`}
+>
+  {
+    isValueNotEmpty(blok?.slug?.value) && isValueNotEmpty(blok?.metadata__og_image?.value?.[0]?.url) && (
+      <a href={ensureTrailingSlash(blok?.slug?.value || '')} class="inline-block aspect-square w-full overflow-hidden">
+        <span class="sr-only">{blok?.metadata__title?.value}</span>
+        <BaseImageRenderer
+          {...{
+            src: blok?.metadata__og_image?.value?.[0]?.url || '/assets/images/illustrations/card-default.png',
+            alt: blok?.metadata__og_image?.value?.[0]?.description || 'article card image',
+            width: 384,
+            widths: [384],
+            aspectRatio: '1',
+            layout: 'cover',
+          }}
+          data-kontent-element-codename="metadata__og_image"
+          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-102"
+        />
+      </a>
+    )
+  }
+
+  <div class="flex flex-1 flex-col gap-y-6 p-4 md:p-8">
+    <div class="space-y-4 md:space-y-6">
+      {
+        isValueNotEmpty(blok?.categories) &&
+          blok?.categories?.value?.length > 0 &&
+          blok?.categories?.value?.slice(0, 1).map((category) => {
+            return (
+              <div class="flex flex-col gap-4 text-sm font-light text-purple-900 md:flex-row md:items-center md:justify-between">
+                {isValueNotEmpty(category?.name) && (
+                  <span
+                    class="bg-card-tag-background max-w-fit min-w-fit rounded px-2 py-1"
+                    data-kontent-element-codename="metadata__category"
+                  >
+                    {category?.name}
+                  </span>
+                )}
+
+                {isValueNotEmpty(blok?.lastModified) && (
+                  <span data-kontent-element-codename="lastModified">
+                    Updated {blok?.lastModified?.split('T')?.[0]}
+                  </span>
+                )}
+              </div>
+            );
+          })
+      }
+
+      <div class="space-y-2">
+        {
+          isValueNotEmpty(blok?.slug?.value) &&
+            (isValueNotEmpty(blok?.metadata__overview_title?.value) ||
+              isValueNotEmpty(blok?.metadata__title?.value)) && (
+              <a href={ensureTrailingSlash(blok?.slug?.value || '')} class="inline-block">
+                <BaseHeading
+                  size="lg"
+                  tag="h3"
+                  spacing="none"
+                  class="font-sans leading-[1.1] font-normal"
+                  title={blok?.metadata__overview_title?.value || blok?.metadata__title?.value}
+                  data-kontent-element-codename="metadata__overview_title"
+                />
+              </a>
+            )
+        }
+
+        {
+          (isValueNotEmpty(blok?.metadata__overview_description?.value) ||
+            isValueNotEmpty(blok?.metadata__description?.value)) && (
+            <CmsRichTextContentRenderer
+              content={blok?.metadata__overview_description?.value || blok?.metadata__description?.value}
+              data-kontent-element-codename="metadata__overview_description"
+              class="line-clamp-4 text-base leading-[1.2] md:line-clamp-3"
+            />
+          )
+        }
+
+        {
+          isValueNotEmpty(blok?.written_by?.value) && (
+            <div class="text-typo-body text-sm font-light" data-kontent-element-codename="metadata__written_by">
+              Written by <span class="text-typo-caption font-normal underline">{blok?.written_by?.value}</span>
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      ctas && (
+        <div class="mt-auto flex flex-col gap-4">
+          {ctas?.map((cta) => (
+            <BaseButton cta={cta} class="w-full" />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</div>

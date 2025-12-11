@@ -1,0 +1,585 @@
+---
+import '../assets/styles/main.css';
+
+import Lightbox from '~/components/Lightbox/Lightbox.astro';
+import ThirdPartyScript from '~/components/ThirdPartyScript/ThirdPartyScript.astro';
+import type { SiteRoot } from '~/models';
+import { SEO } from "astro-seo";
+
+//components
+import Header from '~/sections/Header/Header.astro';
+import Footer from '../components/Footer.astro';
+import AlertBanner from '~/components/Alert/AlertBanner.astro';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import RapidResponseAlert from '~/components/Alert/RapidResponseAlert.astro';
+import BasicPopup from '~/components/Popup/BasicPopup.astro';
+// import AuthOverlay from '~/components/AuthOverlay.astro';
+import ThirdPartyNoScript from '../components/ThirdPartyScript/ThirdPartyNoScript.astro';
+
+type Props = {
+  siteConfig?: SiteRoot['elements'];
+  MetaData?: any;
+  page?: any;
+};
+
+const { siteConfig, MetaData, page } = Astro.props;
+const isNoIndexEnabled = MetaData?.noIndex?.value?.[0]?.codename === 'yes';
+
+const environmentId = import.meta.env.PUBLIC_KONTENT_ENVIRONMENT_ID;
+
+
+const thirdPartyScriptExists = 
+  !!siteConfig?.third_party_scripts?.linkedItems &&
+  Array.isArray(siteConfig.third_party_scripts.linkedItems) &&
+  siteConfig.third_party_scripts.linkedItems.length > 0;
+
+  const thirdPartyNoScriptExists =
+  !!siteConfig?.noscript_tags?.linkedItems &&
+  Array.isArray(siteConfig.noscript_tags.linkedItems) &&
+  siteConfig.noscript_tags.linkedItems.length > 0;
+
+
+interface ScriptConfig {
+  name: string;
+  script_content: string;
+  script_delay: number;
+  tag: string;
+}
+
+//formatting the third party data
+let globalScripts: ScriptConfig[] = [];
+if (thirdPartyScriptExists && !!siteConfig) {
+  globalScripts = siteConfig.third_party_scripts.linkedItems.map((item): ScriptConfig => {
+    const elements = item.elements;
+    
+    let delayValue = 0;
+    if (elements.script_delay?.value) {
+      const delayData = elements.script_delay.value as any;
+      if (typeof delayData === 'number') {
+        delayValue = delayData;
+      } else if (typeof delayData === 'string') {
+        delayValue = parseInt(delayData);
+      } else if (Array.isArray(delayData) && delayData[0]) {
+        delayValue = parseInt(delayData[0].codename || '0');
+      }
+    }
+    
+    let tagValue = 'head';
+    if (elements.tag?.value) {
+      const tagData = elements.tag.value as any;
+      if (typeof tagData === 'string') {
+        tagValue = tagData;
+      } else if (Array.isArray(tagData) && tagData[0]) {
+        tagValue = tagData[0].codename || 'head';
+      }
+    }
+    
+    return {
+      name: elements.script_name?.value || item.system.name || 'Unnamed Thirdparty Script',
+      script_content: elements.script_content?.value || '',
+      script_delay: delayValue,
+      tag: tagValue
+    };
+    });
+}
+
+let globalNoScripts = []
+if( thirdPartyNoScriptExists && !!siteConfig){
+  globalNoScripts = siteConfig.noscript_tags.linkedItems.map((item) => {
+    const elements = item.elements;
+    return {
+      script_content: elements.noscript_tags?.value || '',
+    };
+    });
+}
+
+const footerItems = {
+  hide_footer_card: MetaData?.hideFooterCard,
+  key_proof_point: siteConfig?.key_proof_point?.linkedItems || [],
+  footer_overview_content: siteConfig?.footer_overview_content?.linkedItems || [],
+  social_icons: siteConfig?.social_icons?.linkedItems || [],
+  links_collection: siteConfig?.links_collection?.linkedItems || [],
+  acknowledgement_content: siteConfig?.acknowledgement_content?.linkedItems || [],
+  copyright_text: siteConfig?.copyright_text?.value || '',
+  bottom_right_links: siteConfig?.bottom_right_links?.linkedItems || [],
+};
+
+const reviewsBrandID = siteConfig?.product_reviews_brand_id?.value || '';
+
+// alert header banner visibility and data check
+const isAlertBannerDataAvailable = isValueNotEmpty(siteConfig?.alert_banner?.linkedItems[0]?.elements?.description?.value);
+const startDate = new Date(siteConfig?.alert_banner?.linkedItems[0]?.elements?.start_date_time?.value || '');
+const endDate = new Date(siteConfig?.alert_banner?.linkedItems[0]?.elements?.end_date_time?.value || '');
+const currentDate = new Date();
+const isDateValidToShow =  currentDate >= startDate && currentDate <= endDate;
+const isDevEnv = import.meta.env.NODE_ENV === 'development'; 
+
+const disablePopups = siteConfig?.disable_all_popups?.value?.[0]?.codename === 'yes' ? true : false;
+
+const wtbKey = siteConfig?.wtb_key?.value;
+const wtbCountry = siteConfig?.wtb_country?.value;
+const wtbLanguage = siteConfig?.wtb_language?.value;
+
+const isHomepage = Astro.url.pathname === '/';
+const isProductPage = page?.system?.type === 'product';
+const isRecipePage = page?.system?.type === 'recipe';
+const isArticlePage = page?.system?.type === 'article';
+const isArticlePageUrlStartsWithHowTo = Astro.url.pathname.split('/').some(segment => segment.startsWith('how-to-'));
+const isContactPage = Astro.url.pathname.replace(/\/$/, '') === '/contact-us';
+
+const isProductCollection = (pathname: string) => {
+  const normalizedPath = pathname.replace(/\/$/, '');
+  const pathSegments = normalizedPath.split('/').filter((segment) => segment);
+
+  const hasProductsInSegments = pathSegments.some((segment) => {
+    const words = segment.split('-');
+    return words.includes('products');
+  });
+
+  return (normalizedPath.startsWith('/products') || hasProductsInSegments);
+};
+const isProductCollectionPage = isProductCollection(Astro.url.pathname);
+
+
+interface RecipeSchemaData {
+  prepTime?: string;
+  totalTime?: string;
+  recipeYield?: string;
+  recipeIngredient?: string[];
+  recipeInstructions?: { "@type": string; text: string }[];
+}
+
+let recipeSchemaData: RecipeSchemaData = {};
+
+function parseRichTextForSchema(html: string) {
+  if (!html || typeof html !== 'string') {
+    return [];
+  }
+  const withNewlines = html.replace(/<\/p>/g, '\n').replace(/<br\s*\/?>/g, '\n');
+  const plainText = withNewlines.replace(/<[^>]+>/g, '');
+  return plainText.split('\n').map(item => item.trim()).filter(item => item);
+}
+
+
+if (isRecipePage) {
+  const linkedItems = page?.elements?.content?.linkedItems || [];
+  const overviewComponent = linkedItems.find((item: any) => item.system.type === 'recipe_overview');
+  const detailsComponent = linkedItems.find((item: any) => item.system.type === 'recipe_details');
+
+  const ingredientsList = parseRichTextForSchema(detailsComponent?.elements.ingredients?.value);
+  const instructionsList = parseRichTextForSchema(detailsComponent?.elements.directions_description?.value);
+
+  recipeSchemaData = {
+    prepTime: overviewComponent?.elements.prep_time?.value || 'PT5M',
+    totalTime: overviewComponent?.elements.cooking_time?.value || 'PT5M',
+    recipeYield: overviewComponent?.elements.servings?.value || '2 servings',
+    recipeIngredient: ingredientsList,
+    recipeInstructions: instructionsList.map((text: string) => ({ "@type": "HowToStep", text })),
+  };
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <SEO
+        nofollow={isDevEnv || isNoIndexEnabled}
+        noindex={isDevEnv || isNoIndexEnabled}
+        canonical={MetaData?.cannonicalTag?.value || Astro?.url?.pathname}
+        title={MetaData?.title}
+        description={MetaData?.description}
+        languageAlternates={MetaData?.hrefLangs?.map((item: any) => ({
+          hrefLang: item.hreflang.value,
+          href: item.href.value
+        })) || []}
+          openGraph={{
+          basic: {
+            title: MetaData?.ogTitle || MetaData?.title || 'Default Title',
+            type: "website",
+            image: MetaData?.ogImage || '/default-og-image.jpg'
+          },
+          optional: {
+            description: MetaData?.ogDescription || MetaData?.description,
+            siteName: "A2 Milk"
+          },
+          image: {
+            width: 1200,
+            height: 630,
+            alt: `${MetaData?.ogTitle || MetaData?.title} image`
+          }
+        }}
+        twitter={{
+          card: "summary_large_image",
+          title: MetaData?.twitterTitle || MetaData?.ogTitle || MetaData?.title,
+          description: MetaData?.twitterDescription || MetaData?.ogDescription || MetaData?.description,
+          image: MetaData?.ogImage || '/default-og-image.jpg',
+          imageAlt: `${MetaData?.title} image`
+        }}
+        extend={{
+          meta: [
+            ...(MetaData?.keywords ? [{
+              name: "keywords",
+              content: MetaData.keywords
+            }] : [])
+          ]
+        }}
+    />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    
+    {wtbKey && <meta name="ps-key" content={wtbKey} />}
+    {wtbCountry && <meta name="ps-country" content={wtbCountry} />}
+    {wtbLanguage && <meta name="ps-language" content={wtbLanguage} />}
+    <script is:inline src="//cdn.pricespider.com/1/lib/ps-widget.js" async></script>
+    <ThirdPartyScript scripts={globalScripts} location="head" />
+    
+    <script type="text/javascript" src="https://www.bugherd.com/sidebarv2.js?apikey=bpgfcayoll0o4l46wlmmiq" async="true"
+    ></script>
+    {reviewsBrandID ? (
+      <Fragment>
+        <script is:inline define:vars={{ brandId: reviewsBrandID }}>
+          if (brandId) {
+            window.__productReviewSettings = {
+              brandId: brandId,
+            };
+          }
+        </script>
+        <script is:inline src="https://cdn.productreview.com.au/assets/widgets/loader.js" />
+      </Fragment>
+      ) : ''}
+
+    {isHomepage && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": `${Astro.url.origin}/#org`,
+            "name": "The a2 Milk Company",
+            "legalName": "The a2 Milk Company Limited",
+            "brand": {
+              "@type": "Brand",
+              "name": "a2™ Nutrition"
+            },
+            "url": Astro.url.origin,
+            "logo": {
+              "@type": "ImageObject",
+              "url": `/assets/images/Logo.svg`,
+              "width": 512,
+              "height": 512
+            },
+            "sameAs": [
+              "https://www.linkedin.com/company/the-a2-milk-company/",
+              "https://www.facebook.com/a2milk",
+              "https://www.instagram.com/a2milk"
+            ],
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "contactType": "Customer support",
+                "telephone": "",
+                "email": "support@a2nutrition.com.au",
+                "areaServed": "AU",
+                "availableLanguage": page?.elements?.content?.linkedItems[0]?.system?.language || "en-AU",
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": `${Astro.url.origin}/#website`,
+            "url": Astro.url.origin,
+            "name": "a2™ Nutrition",
+            "publisher": { "@id": `${Astro.url.origin}/#org` },
+            "inLanguage": "en-AU",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": `${Astro.url.origin}/search?q={search_term_string}`,
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      })} />
+    )}
+
+    {isProductPage && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": `${Astro.url.href}#webpage`,
+            "url": Astro.url.href,
+            "name": MetaData?.title || page?.elements.title?.value,
+            "isPartOf": { "@id": `${Astro.url.origin}/#website` },
+            "inLanguage": page?.elements?.content?.linkedItems[0]?.system?.language || "en-AU",
+          },
+          {
+            "@type": "Product",
+            "@id": `${Astro.url.href}#product`,
+            "name": page?.elements.title?.value || MetaData?.title,
+            "brand": { "@type": "Brand", "name": "a2™ Nutrition" },
+            "sku": "", 
+            "gtin13": "",
+            "image": [
+              MetaData?.ogImage 
+            ],
+            "description": MetaData?.description,
+            "category": "Infant formula",
+            "url": Astro.url.href,
+            "offers": {
+              "@type": "Offer",
+              "priceCurrency": "AUD",
+              "price": "",
+              "availability": "https://schema.org/InStock",
+              "url": Astro.url.href
+            }
+          }
+        ]
+      })} />
+    )}
+
+    {isRecipePage && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Recipe",
+        "name": MetaData?.title || page?.elements.title?.value,
+        "url": Astro.url.href,
+        "image": [
+          MetaData?.ogImage
+        ],
+        "description": MetaData?.description,
+        "author": {
+          "@type": "Person",
+          "name": "a2™ Nutrition"
+        },
+        "datePublished": page?.system.lastModified,
+        "prepTime": recipeSchemaData.prepTime,
+        "totalTime": recipeSchemaData.totalTime,
+        "recipeYield": recipeSchemaData.recipeYield,
+        "recipeIngredient": recipeSchemaData.recipeIngredient,
+        "recipeInstructions": recipeSchemaData.recipeInstructions,
+        "nutrition": {
+          "@type": "NutritionInformation",
+          "calories": "180 kcal"
+        }
+      })} />
+    )}
+
+    {isContactPage && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": "Contact a2™ Nutrition",
+        "url": `${Astro.url.origin}/contact-us/`,
+        "isPartOf": { "@id": `${Astro.url.origin}/#website` },
+        "inLanguage": page?.elements?.content?.linkedItems[0]?.system?.language || "en-AU",
+      })} />
+    )}
+
+    {isProductCollectionPage && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": MetaData?.title || "a2™ Nutrition Products",
+        "url": Astro.url.href,
+        "isPartOf": { "@id": `${Astro.url.origin}/#website` },
+        "inLanguage": page?.elements?.content?.linkedItems[0]?.system?.language || "en-AU",
+      })} />
+    )}
+
+    {
+      isArticlePage && !isArticlePageUrlStartsWithHowTo && (
+       <script type="application/ld+json" set:html={JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": page?.system?.type,
+              "@id": `${Astro.url.href}#webpage`,
+              "url":  Astro.url.href,
+              "name": MetaData.title || page?.elements?.content?.linkedItems[0]?.elements.title?.value ,
+              "isPartOf": { "@id": `${Astro.url.origin}/#website` },
+              "inLanguage": page?.elements?.content?.linkedItems[0]?.system?.language || "en-AU",
+              "reviewedBy": {
+                "@type": "Person",
+                "name": page?.elements?.peer_reviewed_by?.linkedItems[0]?.elements?.name?.value || "",
+                "jobTitle": page?.elements?.peer_reviewed_by?.linkedItems[0]?.elements?.title?.value || "",
+                "affiliation": { "@type": "Organization", "name": "CHANGEME Clinic or Organisation" }
+              },
+              "dateModified": page?.system?.lastModified,
+              "mainEntity": { "@id": `${Astro.url.href}#article` }
+            },
+            {
+              "@type": page?.system?.type,
+              "@id": `${Astro.url.href}#article`,
+              "headline": MetaData.title || page?.elements?.content?.linkedItems[0]?.elements.title?.value ,
+              "description": MetaData.description || "Article Description",
+              "author": {
+                "@type": "Person",
+                "name": page?.elements?.written_by?.linkedItems[0]?.elements?.name?.value || "",
+                "jobTitle": page?.elements?.written_by?.linkedItems[0]?.elements?.title?.value || ""
+              },
+              "publisher": { "@id": `${Astro.url.origin}/#org` },
+              "image": "",
+              "datePublished": page?.elements?.first_published_date?.value || "",
+              "dateModified": page?.system?.lastModified,
+              "mainEntityOfPage": `${Astro.url.href}`,
+              "about": {
+                "@type": page?.system?.type,
+                "name": page?.system?.name,
+                "alternateName": page?.system?.codename
+              }
+            }
+          ]
+        })} />
+      )
+    }
+
+    {
+      isArticlePage && isArticlePageUrlStartsWithHowTo && (
+        <script type="application/ld+json" set:html={JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          "name": MetaData.title || page?.elements?.content?.linkedItems[0]?.elements.title?.value,
+          "url": `${Astro.url.href}`,
+          "totalTime": "",
+          "estimatedCost": { "@type": "MonetaryAmount", "currency": "AUD", "value": "" },
+          "tool": [  ],
+          "step": [
+            { "@type": "", "name": "", "text": "" },
+          ]
+        })} />
+      )
+    }
+
+    
+  </head>
+  <body data-kontent-project-id={environmentId}>
+     <!-- <AuthOverlay /> -->
+    <div class="alert-banner-wrapper" x-data="{ isMobileMenuOpen: false }" x-bind:class="{ 'hidden': isMobileMenuOpen }" @mobile-menu-toggle.window="isMobileMenuOpen = $event.detail.isOpen">
+      {
+        siteConfig && 
+        isDateValidToShow && 
+        isAlertBannerDataAvailable && (
+          <AlertBanner alertBanner={siteConfig?.alert_banner?.linkedItems[0]?.elements} />
+        )
+      }
+    </div>
+    
+    {siteConfig && <Header blok={siteConfig} />}
+
+    {
+      siteConfig && !disablePopups && 
+      siteConfig.popups?.linkedItems?.length > 0 && (
+        <>
+          {siteConfig.popups.linkedItems.map((item) => {
+            // Use system.id as the key for session storage to track closed popups
+            const popupId = item.system.id;
+            
+            if (item.system.type === 'rapid_response_alert_popup') {
+              return <RapidResponseAlert key={popupId} data={item.elements} />;
+            }
+            else if(item.system.type === 'basic_popup') {
+              return <BasicPopup key={popupId} data={item.elements} />;
+            }
+            return null;
+          })}
+        </>
+      )
+    }
+
+    <slot />
+
+    {siteConfig && <Footer footerItems={footerItems} />}
+    <Lightbox />
+    
+    <ThirdPartyScript scripts={globalScripts} location="body" />
+    <ThirdPartyNoScript scripts={globalNoScripts} />
+
+
+    <script is:inline>
+      window.pendingDelayedScripts = { head: [], body: [] };
+      window.alpineLoaded = false;
+      
+      function loadScript(script, location) {
+        if (script?.script_content) {
+          try {
+            const node = document.createRange().createContextualFragment(script.script_content);
+            if (location === 'head') {
+              document.head.appendChild(node);
+            } else {
+              document.body.appendChild(node);
+            }
+          } catch (error) {
+            console.error(error);
+          }
+        }
+      }
+      
+      function processDelayedScripts() {
+        const containers = document.querySelectorAll("[data-name^='3rdPartyScript']");
+        
+        containers.forEach(container => {
+          try {
+            const scriptData = JSON.parse(container.getAttribute("data-value") || "[]");
+            const location = container.getAttribute("data-name").includes('Head') ? 'head' : 'body';
+            
+            scriptData.forEach(script => {
+              const delay = parseInt(script.script_delay || 0) * 1000;
+              
+              if (window.alpineLoaded) {
+                if (delay > 0) {
+                  setTimeout(() => loadScript(script, location), delay);
+                } else {
+                  loadScript(script, location);
+                }
+              } else {
+                window.pendingDelayedScripts[location].push(script);
+              }
+            });
+            
+            container.remove();
+          } catch (e) {
+            console.error('Failed to process script container:', e);
+          }
+        });
+      }
+      
+      // Alpine.js initialization
+      document.addEventListener('alpine:init', () => {
+        window.alpineLoaded = true;
+        
+        // Process pending scripts
+        ['head', 'body'].forEach(location => {
+          window.pendingDelayedScripts[location].forEach(script => {
+            const delay = parseInt(script.script_delay || 0) * 1000;
+            if (delay > 0) {
+              setTimeout(() => loadScript(script, location), delay);
+            } else {
+              loadScript(script, location);
+            }
+          });
+          window.pendingDelayedScripts[location] = [];
+        });
+        
+        processDelayedScripts();
+      });
+      
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          if (window.Alpine) {
+            window.alpineLoaded = true;
+          }
+          processDelayedScripts();
+        }, 100);
+      });
+    </script>
+    
+    <script src="../assets/js/main.js"></script>
+    <script src="../utils/buttonObserver/wtb-button-observer.js"></script>
+
+  </body>
+</html>

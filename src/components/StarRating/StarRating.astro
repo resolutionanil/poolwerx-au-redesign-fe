@@ -1,0 +1,38 @@
+---
+import BaseImageRenderer from '../Base/BaseImageRenderer.astro';
+
+const { rating } = Astro.props;
+
+const ratingImages = [];
+
+const roundedRating = Math.round(rating * 2) / 2;
+
+for (let index = 0; index < 5; index++) {
+  if (index < Math.floor(roundedRating)) {
+    ratingImages.push('/assets/images/icons/IconFullStar.svg');
+  } else if (index === Math.floor(roundedRating) && roundedRating % 1 !== 0) {
+    ratingImages.push('/assets/images/icons/IconWhiteStar.svg');
+  } else {
+    ratingImages.push('/assets/images/icons/IconWhiteStar.svg');
+  }
+}
+---
+
+<div class="flex items-center">
+  {
+    ratingImages.map((image) => (
+      <BaseImageRenderer
+        {...{
+          src: image,
+          alt: 'Rating Star',
+          width: 20,
+          height: 20,
+          widths: [20],
+          aspectRatio: '1',
+          layout: 'fixed',
+        }}
+        class="h-full w-full object-cover object-center"
+      />
+    ))
+  }
+</div>

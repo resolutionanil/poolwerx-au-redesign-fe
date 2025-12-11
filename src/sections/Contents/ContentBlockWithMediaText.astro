@@ -1,0 +1,13 @@
+---
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import TextBlockWithImage from '~/components/Content/TextBlockWithImage.astro';
+
+import type { ContentBlockWithImageText } from '~/models';
+
+type Props = ContentBlockWithImageText['elements'] & ContentBlockWithImageText['system'];
+const blok: Props = Astro.props;
+---
+
+<BaseSectionWrapper blok={blok}>
+  <TextBlockWithImage blok={blok} />
+</BaseSectionWrapper>

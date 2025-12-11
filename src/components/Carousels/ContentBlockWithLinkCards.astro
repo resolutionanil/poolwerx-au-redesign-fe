@@ -1,0 +1,73 @@
+---
+import BaseCarouselWrapper from '~/components/Base/BaseCarouselWrapper.astro';
+import BaseSectionWrapper from '~/components/Base/BaseSectionWrapper.astro';
+import TextBlockTwoColumn from '~/components/Content/TextBlockTwoColumn.astro';
+import LinkCard from '~/components/Cards/LinkCard.astro';
+import type { ContentBlockWithLinkCards } from '~/models';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+
+type Props = ContentBlockWithLinkCards['elements'] & ContentBlockWithLinkCards['system'];
+
+const blok = Astro.props;
+const cards = returnLinkedItems(blok.cards);
+const textBlocks = returnLinkedItems(blok.two_column_text_block);
+
+const enableCarousel = cards && cards?.length > 3;
+const gridClass =
+  cards && cards?.length === 3 ? 'lg:grid-cols-3' : cards && cards?.length <= 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-1';
+
+const imageAspect =
+  cards && cards?.length === 2
+    ? 'aspect-[592/384]'
+    : (cards && cards?.length === 3) || (cards && cards?.length > 3)
+      ? 'aspect-[384/384]'
+      : 'aspect-auto';
+
+const carouselConfig = {
+  itemsNo: cards?.length ?? 0,
+  enableDots: true,
+  enableMarquee: false,
+  enableArrows: true,
+  arrowClass: '',
+  carouselOptions: {
+    active: true,
+    loop: false,
+  },
+};
+---
+
+<BaseSectionWrapper blok={blok}>
+  <div class="flex flex-col gap-16 md:gap-20">
+    {textBlocks && isValueNotEmpty(textBlocks) && <TextBlockTwoColumn blok={textBlocks[0]} />}
+
+    <div>
+      {
+        enableCarousel
+          ? cards &&
+            isValueNotEmpty(cards) && (
+              <BaseCarouselWrapper showCarouselNumbers={true} carouselConfig={carouselConfig} isOverflow>
+                {cards?.map((item) => {
+                  return (
+                    <div
+                      class="embla__slide xs:flex-[0_0_315px] mr-8 flex-[0_0_91.84%] last:mr-0 lg:flex-[0_0_384px]"
+                      data-kontent-item-id={item.id}
+                    >
+                      <LinkCard blok={item} imageAspect={imageAspect} />
+                    </div>
+                  );
+                })}
+              </BaseCarouselWrapper>
+            )
+          : cards &&
+            isValueNotEmpty(cards) && (
+              <div class={`grid grid-cols-1 gap-8 md:grid-cols-1 ${gridClass} mx-auto`}>
+                {cards?.map((card) => (
+                  <LinkCard blok={card} imageAspect={imageAspect} />
+                ))}
+              </div>
+            )
+      }
+    </div>
+  </div>
+</BaseSectionWrapper>

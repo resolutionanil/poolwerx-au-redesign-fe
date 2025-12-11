@@ -1,0 +1,164 @@
+---
+// import IconHome from '~/components/Icons/IconHome.astro';
+
+import BaseHeading from '~/components/Base/BaseHeading.astro';
+import BaseImageRenderer from '~/components/Base/BaseImageRenderer.astro';
+import CmsRichTextContentRenderer from '~/components/Content/CmsRichTextContentRenderer.astro';
+import { ensureTrailingSlash } from '~/utils/string/ensureTrailingSlash';
+import type { NavbarExploreLinksHeader } from '~/models';
+
+import { isValueNotEmpty } from '~/utils/objects/isKeyNotEmpty';
+import { returnLinkedItems } from '~/utils/kontent/formatData';
+
+type Props = {
+  blok: NavbarExploreLinksHeader['elements'] & NavbarExploreLinksHeader['system'];
+  menuLink?: string;
+};
+
+const { blok, menuLink } = Astro.props;
+
+const subMenuLinks = blok?.further_links ? returnLinkedItems(blok?.further_links) : null;
+---
+
+<div class="flex">
+  {/* left  */}
+  <div class="bg-cream left-panel flex-1 gap-x-20 px-4 py-6">
+    {/* title side  */}
+    <div class="left-panel-title hidden max-w-80 space-y-4">
+      {
+        isValueNotEmpty(blok.title?.value) && (
+          <div>
+            <BaseHeading size="lg" title={blok?.title?.value} spacing="none" tag="h3" />
+          </div>
+        )
+      }
+
+      {
+        isValueNotEmpty(blok?.description?.value) && (
+          <CmsRichTextContentRenderer content={blok?.description?.value} class="text-base" />
+        )
+      }
+    </div>
+
+    {/* submenu side  */}
+    <div class="submenu-side space-y-6">
+      {
+        menuLink &&
+          isValueNotEmpty(menuLink) &&
+          (isValueNotEmpty(blok?.further_links_title?.value) ||
+            isValueNotEmpty(blok?.further_links_icon?.value?.[0]?.url)) && (
+            <a
+              href={ensureTrailingSlash(menuLink || '')}
+              target="_self"
+              class="submenu-title-link group border-b-gold-200 flex items-center gap-x-2 border-b pb-6"
+            >
+              {isValueNotEmpty(blok?.further_links_icon?.value?.[0]?.url) && (
+                <span class="w-5">
+                  {/* <IconHome /> */}
+                  <BaseImageRenderer
+                    {...{
+                      src: blok?.further_links_icon?.value?.[0]?.url,
+                      alt: blok?.further_links_icon?.value?.[0]?.description || 'title link icon',
+                      width: 20,
+                      height: 20,
+                      widths: [20],
+                      aspectRatio: '1',
+                      layout: 'contained',
+                    }}
+                    class=""
+                  />
+                </span>
+              )}
+
+              {isValueNotEmpty(blok?.further_links_title?.value) && (
+                <span class="submenu-title-text text-lg leading-[1.2] transition duration-200 group-hover:text-purple-500">
+                  {blok?.further_links_title?.value}
+                </span>
+              )}
+            </a>
+          )
+      }
+
+      {
+        subMenuLinks && subMenuLinks?.length > 0 && (
+          <ul class="submenu-list space-y-6">
+            {subMenuLinks?.map(
+              (subMenuItem) =>
+                isValueNotEmpty(subMenuItem?.url?.value) &&
+                isValueNotEmpty(subMenuItem?.label?.value) && (
+                  <li>
+                    <a
+                      href={ensureTrailingSlash(subMenuItem?.url?.value || '')}
+                      target="_self"
+                      class="flex text-base leading-[1.1] font-normal transition duration-200 hover:text-purple-500"
+                    >
+                      {subMenuItem?.label?.value}
+                    </a>
+                  </li>
+                )
+            )}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+
+  {/* right  */}
+  {
+    isValueNotEmpty(blok?.right_side_image?.value?.[0]?.url) && (
+      <div class="right-panel hidden w-[38.89%]">
+        <BaseImageRenderer
+          {...{
+            src: blok?.right_side_image?.value?.[0]?.url,
+            alt: 'menu image',
+            width: 560,
+            aspectRatio: '560/320',
+            loading: 'lazy',
+            layout: 'cover',
+          }}
+          class="h-full w-full object-cover"
+        />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  @media screen and (min-width: 1170px) {
+    .left-panel {
+      display: flex;
+      flex-direction: row;
+      background-color: #ffffff;
+      padding: 5rem;
+    }
+
+    .left-panel-title {
+      display: block;
+    }
+
+    .submenu-side > * + * {
+      margin-top: 1rem;
+    }
+
+    .submenu-title-link {
+      align-items: flex-start;
+      border-bottom-width: 0px;
+      padding-bottom: 0px;
+    }
+
+    .submenu-title-text {
+      font-size: 1.25rem;
+    }
+
+    .submenu-list {
+      margin-left: 2.5rem;
+    }
+    .submenu-list > * + * {
+      margin-top: 1rem;
+    }
+    .right-panel {
+      display: block;
+      background-color: white;
+    }
+  }
+</style>
